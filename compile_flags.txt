@@ -1,0 +1,7 @@
+-std=gnu11
+-Wall
+-Wextra
+-isystem
+vendor
+-Isrc
+-DTB_OPT_ATTR_W=32
