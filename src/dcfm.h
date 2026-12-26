@@ -4,6 +4,7 @@
 #include "theme_ayu_mirage.h"
 
 #include <dirent.h>
+#include <locale.h>
 #include <stb_ds.h>
 #include <stdio.h>
 

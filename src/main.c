@@ -70,20 +70,70 @@ void HandleEvents(AppState *state) {
 
 // ===== ===== ===== ===== =====
 
+// Prints a string, ending it with "…" if it doesn't fit.
+// Args:
+//  int x, y:             Position of the first character.
+//  int max_x:            Column to stop before (exclusive).
+//  uintattr_t fg, bg:    Text and background colours.
+//  const char *str:      The string to print.
+// Returns:
+//  int: The number of columns drawn.
+int PrintTruncated(int x, int y, int max_x, uintattr_t fg, uintattr_t bg,
+                   const char *str) {
+  if (max_x <= x)
+    return 0;
+
+  if (widget_str_width(str) <= max_x - x)
+    return widget_print_str(x, y, max_x, fg, bg, str);
+
+  // Leave a column free for the ellipsis
+  int width = widget_print_str(x, y, max_x - 1, fg, bg, str);
+  tb_set_cell(x + width, y, U'…', fg, bg);
+  return width + 1;
+}
+
 void WidgetDirectoryListing(struct widget_points *points, DirectoryView *view,
                             Theme *theme) {
+  const int kContentStartX = points->x1 + 1;
+  const int kContentEndX = points->x2 - 1; // exclusive
+  const int kContentStartY = points->y1 + 1;
+  const int kContentHeight = points->y2 - points->y1 - 2;
+
   border_redraw(points, theme->border, theme->background_panel);
 
-  // Directory path over the border
-  tb_printf(1, 0, theme->border, theme->background_panel, "╢%s╟",
-            view->directory_name);
+  // Fill the background
+  for (int y = kContentStartY; y < kContentHeight; y++) {
+    for (int x = kContentStartX; x < kContentEndX; x++) {
+      tb_set_cell(x, y, ' ', theme->background_panel, theme->background_panel);
+    }
+  }
 
-  for (int i = 0; i < arrlen(view->elements); i++) {
-    tb_print(1, i + 1,
-             (i == view->selected_index) ? theme->text_on_accent : theme->text,
-             (i == view->selected_index) ? theme->accent
-                                         : theme->background_panel,
-             view->elements[i].element_name);
+  // Directory path over the border, if there's room for at least "╢…╟"
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
+                theme->background_panel);
+    int path_width = PrintTruncated(
+        kContentStartX + 1, points->y1, kContentEndX - 1, theme->border,
+        theme->background_panel, view->directory_name);
+    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
+                theme->border, theme->background_panel);
+  }
+
+  // Figure out a window to the array's lines
+  int window_start_idx = MAX(0, MIN(view->selected_index - (kContentHeight / 2),
+                                    arrlen(view->elements) - kContentHeight));
+
+  for (int line_i = window_start_idx;
+       (line_i < arrlen(view->elements) &&
+        line_i < window_start_idx + kContentHeight);
+       line_i++) {
+    const bool kSelected = line_i == view->selected_index;
+
+    PrintTruncated(kContentStartX, kContentStartY + line_i - window_start_idx,
+                   kContentEndX,
+                   kSelected ? theme->text_on_accent : theme->text,
+                   kSelected ? theme->accent : theme->background_panel,
+                   view->elements[line_i].element_name);
   }
 }
 
@@ -112,6 +162,7 @@ void DrawTui(AppState *state) {
 // ===== ===== ===== ===== =====
 
 int main(int argc, char *argv[]) {
+  setlocale(LC_ALL, "");
   int err = tb_init();
   if (err != TB_OK) {
     fprintf(stderr, "cannot start terminal UI: %s\n", tb_strerror(err));
