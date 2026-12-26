@@ -63,6 +63,21 @@ void HandleEvents(AppState *state) {
           MIN(arrlen(state->current_directory.elements) - 1,
               state->current_directory.selected_index + 1);
       break;
+    case 'G':
+      state->current_directory.selected_index =
+          arrlen(state->current_directory.elements) - 1;
+      break;
+    }
+    switch (event.key) {
+    case TB_KEY_CTRL_D:
+      state->current_directory.selected_index =
+          MIN(state->current_directory.selected_index + 10,
+              arrlen(state->current_directory.elements) - 1);
+      break;
+    case TB_KEY_CTRL_U:
+      state->current_directory.selected_index =
+          MAX(state->current_directory.selected_index - 10, 0);
+      break;
     }
   }
 }
