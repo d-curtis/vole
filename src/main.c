@@ -9,7 +9,6 @@
 int ParseDirectory(DirectoryView *view, const char *path) {
   DIR *dir = opendir(path);
   if (!dir) {
-    perror("opendir");
     return -1;
   }
 
@@ -92,6 +91,17 @@ int PrintTruncated(int x, int y, int max_x, uintattr_t fg, uintattr_t bg,
   return width + 1;
 }
 
+int CountDigits(int n) {
+  int count = 0;
+  if (n == 0)
+    return 1;
+  while (n != 0) {
+    n /= 10;
+    count++;
+  }
+  return count;
+}
+
 void WidgetDirectoryListing(struct widget_points *points, DirectoryView *view,
                             Theme *theme) {
   const int kContentStartX = points->x1 + 1;
@@ -102,7 +112,7 @@ void WidgetDirectoryListing(struct widget_points *points, DirectoryView *view,
   border_redraw(points, theme->border, theme->background_panel);
 
   // Fill the background
-  for (int y = kContentStartY; y < kContentHeight; y++) {
+  for (int y = kContentStartY; y < kContentStartY + kContentHeight; y++) {
     for (int x = kContentStartX; x < kContentEndX; x++) {
       tb_set_cell(x, y, ' ', theme->background_panel, theme->background_panel);
     }
@@ -129,8 +139,17 @@ void WidgetDirectoryListing(struct widget_points *points, DirectoryView *view,
        line_i++) {
     const bool kSelected = line_i == view->selected_index;
 
-    PrintTruncated(kContentStartX, kContentStartY + line_i - window_start_idx,
-                   kContentEndX,
+    // Draw line counter
+    const size_t kIndexStrLength = CountDigits(arrlen(view->elements)) + 1;
+    char index_string[kIndexStrLength];
+    snprintf(index_string, kIndexStrLength, "%d", line_i);
+    widget_print_str(kContentStartX, kContentStartY + line_i - window_start_idx,
+                     kContentStartX + kIndexStrLength, theme->text_muted,
+                     theme->background_panel, index_string);
+
+    // Draw element name
+    PrintTruncated(kContentStartX + kIndexStrLength,
+                   kContentStartY + line_i - window_start_idx, kContentEndX,
                    kSelected ? theme->text_on_accent : theme->text,
                    kSelected ? theme->accent : theme->background_panel,
                    view->elements[line_i].element_name);
