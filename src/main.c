@@ -102,8 +102,8 @@ int CountDigits(int n) {
   return count;
 }
 
-void WidgetDirectoryListing(struct widget_points *points, DirectoryView *view,
-                            Theme *theme) {
+void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
+                         Theme *theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1; // exclusive
   const int kContentStartY = points->y1 + 1;
@@ -156,6 +156,35 @@ void WidgetDirectoryListing(struct widget_points *points, DirectoryView *view,
   }
 }
 
+void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
+                      Theme *theme) {
+  const int kContentStartX = points->x1 + 1;
+  const int kContentEndX = points->x2 - 1; // exclusive
+  const int kContentStartY = points->y1 + 1;
+  const int kContentHeight = points->y2 - points->y1 - 2;
+
+  border_redraw(points, theme->border, theme->background_panel);
+
+  // Fill the background
+  for (int y = kContentStartY; y < kContentStartY + kContentHeight; y++) {
+    for (int x = kContentStartX; x < kContentEndX; x++) {
+      tb_set_cell(x, y, ' ', theme->background_panel, theme->background_panel);
+    }
+  }
+
+  // File name over the border, if there's room for at least "╢…╟"
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
+                theme->background_panel);
+    int path_width =
+        PrintTruncated(kContentStartX + 1, points->y1, kContentEndX - 1,
+                       theme->border, theme->background_panel,
+                       view->elements[view->selected_index].element_name);
+    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
+                theme->border, theme->background_panel);
+  }
+}
+
 void WidgetStatusLine(const char *path, Theme *theme) {
   // Draw status line border
   for (int x = 0; x < tb_width(); x++) {
@@ -172,8 +201,13 @@ void DrawTui(AppState *state) {
 
   WidgetStatusLine(state->current_directory.directory_name, &state->theme);
 
-  struct widget_points points = {0, tb_width() / 2, 0, tb_height() - 1};
-  WidgetDirectoryListing(&points, &state->current_directory, &state->theme);
+  struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0,
+                                           tb_height() - 1};
+  struct widget_points kReaderPoints = {tb_width() / 2, tb_width(), 0,
+                                        tb_height() - 1};
+  WidgetDirectoryPane(&kDirectoryPoints, &state->current_directory,
+                      &state->theme);
+  WidgetReaderPane(&kReaderPoints, &state->current_directory, &state->theme);
 
   tb_present();
 }
