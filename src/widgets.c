@@ -9,16 +9,24 @@
 // Returns:
 //  int: The number of columns drawn.
 int PrintTruncated(int x, int y, int max_x, uintattr_t fg, uintattr_t bg,
-                   const char *str) {
+                   const char *str, TruncateSide side) {
   if (max_x <= x)
     return 0;
 
+  // No need
   if (widget_str_width(str) <= max_x - x)
     return widget_print_str(x, y, max_x, fg, bg, str);
 
   // Leave a column free for the ellipsis
-  int width = widget_print_str(x, y, max_x - 1, fg, bg, str);
-  tb_set_cell(x + width, y, U'…', fg, bg);
+  int width;
+  if (side == kTruncateRight) {
+    width = widget_print_str(x, y, max_x - 1, fg, bg, str);
+    tb_set_cell(x + width, y, U'…', fg, bg);
+  } else {
+    width = widget_print_str(x + 1, y, max_x, fg, bg,
+                             str + MAX(0, strlen(str) - max_x + 3));
+    tb_set_cell(x, y, U'…', fg, bg);
+  }
   return width + 1;
 }
 
@@ -69,7 +77,7 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                 theme->background_panel);
     int path_width = PrintTruncated(
         kContentStartX + 1, points->y1, kContentEndX - 1, theme->border,
-        theme->background_panel, view->directory_name);
+        theme->background_panel, view->directory_name, kTruncateLeft);
     tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
                 theme->border, theme->background_panel);
   }
@@ -105,7 +113,7 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                    kContentStartY + line_i - window_start_idx, kContentEndX - 8,
                    kSelected ? theme->text_on_accent : theme->text,
                    kSelected ? theme->accent : theme->background_panel,
-                   view->elements[line_i].element_name);
+                   view->elements[line_i].element_name, kTruncateRight);
   }
 }
 
@@ -131,10 +139,10 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
   if (kContentEndX - kContentStartX >= 3) {
     tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
                 theme->background_panel);
-    int path_width =
-        PrintTruncated(kContentStartX + 1, points->y1, kContentEndX - 1,
-                       theme->border, theme->background_panel,
-                       view->elements[view->selected_index].element_name);
+    int path_width = PrintTruncated(
+        kContentStartX + 1, points->y1, kContentEndX - 1, theme->border,
+        theme->background_panel,
+        view->elements[view->selected_index].element_name, kTruncateRight);
     tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
                 theme->border, theme->background_panel);
   }

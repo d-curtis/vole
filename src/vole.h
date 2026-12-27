@@ -23,6 +23,8 @@
 #define MAX(a, b) ((a > b) ? a : b)
 
 // ----- [ types ]
+// -- UI enums
+typedef enum { kTruncateLeft, kTruncateRight } TruncateSide;
 
 // -- Vim Actions
 typedef enum {
@@ -87,7 +89,8 @@ int ParseDirectory(DirectoryView *, const char *);
 int ChangeDirectory(DirectoryView *, const char *);
 
 // ----- [ widgets.c ]
-int PrintTruncated(int, int, int, uintattr_t, uintattr_t, const char *);
+int PrintTruncated(int, int, int, uintattr_t, uintattr_t, const char *,
+                   TruncateSide);
 int CountDigits(int);
 void HumanReadableSize(off_t, char *, size_t);
 void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
