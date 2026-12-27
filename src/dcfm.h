@@ -4,7 +4,9 @@
 #include "theme_ayu_mirage.h"
 
 #include <dirent.h>
+#include <grp.h>
 #include <locale.h>
+#include <pwd.h>
 #include <stb_ds.h>
 #include <stdio.h>
 
@@ -22,6 +24,7 @@ typedef enum {
 typedef struct {
   DirectoryElementType element_type;
   char *element_name;
+  struct stat element_stat;
 } DirectoryElement;
 
 typedef struct {

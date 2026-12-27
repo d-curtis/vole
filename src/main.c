@@ -1,4 +1,5 @@
 #include "dcfm.h"
+#include <_string.h>
 
 // Loads the contents of a directory into a DirectoryView struct.
 // Args:
@@ -16,8 +17,18 @@ int ParseDirectory(DirectoryView *view, const char *path) {
 
   struct dirent *entry;
   while ((entry = readdir(dir)) != NULL) {
+    struct stat el_stat = {0};
+    const int kDirfd = dirfd(dir);
+    int err = fstatat(kDirfd, entry->d_name, &el_stat, 0);
+    if (err != 0) {
+      // Retry with AT_SYMLINK_NOFOLLOW
+      int err = fstatat(kDirfd, entry->d_name, &el_stat, AT_SYMLINK_NOFOLLOW);
+      if (err != 0) {
+        // uhhhh
+      }
+    }
     DirectoryElement el = {entry->d_type == DT_DIR ? kDirectory : kFile,
-                           strdup(entry->d_name)};
+                           strdup(entry->d_name), el_stat};
     arrput(elements, el);
   }
   closedir(dir);
@@ -117,8 +128,21 @@ int CountDigits(int n) {
   return count;
 }
 
+void HumanReadableSize(off_t byte_size, char *buf, size_t buf_len) {
+  char units[7] = {'B', 'K', 'M', 'G', 'T', 'P', 'E'};
+  int divisions = 0;
+  double byte_size_f = (double)byte_size;
+  while (byte_size_f >= 1024 && divisions < 6) {
+    byte_size_f /= 1024;
+    divisions++;
+  }
+  snprintf(buf, buf_len, "%6.1f %c", byte_size_f, units[divisions]);
+}
+
 void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                          Theme *theme) {
+
+  // TODO make this a general helper function
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1; // exclusive
   const int kContentStartY = points->y1 + 1;
@@ -132,6 +156,7 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
       tb_set_cell(x, y, ' ', theme->background_panel, theme->background_panel);
     }
   }
+  // TODO ...to here...
 
   // Directory path over the border, if there's room for at least "╢…╟"
   if (kContentEndX - kContentStartX >= 3) {
@@ -162,9 +187,17 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                      kContentStartX + kIndexStrLength, theme->text_muted,
                      theme->background_panel, index_string);
 
+    // Right-justified size on disk
+    char size_string[9];
+    HumanReadableSize(view->elements[line_i].element_stat.st_size, size_string,
+                      9);
+    widget_print_str(kContentEndX - 8,
+                     kContentStartY + line_i - window_start_idx, kContentEndX,
+                     theme->text_muted, theme->background_panel, size_string);
+
     // Draw element name
     PrintTruncated(kContentStartX + kIndexStrLength,
-                   kContentStartY + line_i - window_start_idx, kContentEndX,
+                   kContentStartY + line_i - window_start_idx, kContentEndX - 8,
                    kSelected ? theme->text_on_accent : theme->text,
                    kSelected ? theme->accent : theme->background_panel,
                    view->elements[line_i].element_name);
@@ -187,6 +220,8 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
     }
   }
 
+  DirectoryElement *selected_element = &view->elements[view->selected_index];
+
   // File name over the border, if there's room for at least "╢…╟"
   if (kContentEndX - kContentStartX >= 3) {
     tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
@@ -198,6 +233,18 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
     tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
                 theme->border, theme->background_panel);
   }
+
+  struct passwd *pwd = getpwuid(selected_element->element_stat.st_uid); // Owner
+  struct group *grp = getgrgid(selected_element->element_stat.st_gid);  // Group
+  char mode_str[16];
+  strmode(selected_element->element_stat.st_mode, mode_str);
+
+  widget_print_str(kContentStartX, kContentStartY, kContentEndX, theme->text,
+                   theme->background_panel, mode_str);
+  widget_print_str(kContentStartX, kContentStartY + 1, kContentEndX,
+                   theme->text, theme->background_panel, pwd->pw_name);
+  widget_print_str(kContentStartX, kContentStartY + 2, kContentEndX,
+                   theme->text, theme->background_panel, grp->gr_name);
 }
 
 void WidgetStatusLine(const char *path, Theme *theme) {
