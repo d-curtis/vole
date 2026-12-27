@@ -2,7 +2,8 @@
 
 Like its quick and scrappy namesake, this app burrows through directories as a project to practice and play around with C.
 Fairly strongly inspired by the much more complete and professional [vifm](https://github.com/vifm/vifm)
-![](docs/readme_image.png)
+
+![example](docs/readme_image.png)
 
 
 ## Status
@@ -22,7 +23,7 @@ Very much not worth trying yet
 With a few exceptions, this code has been written by hand.
 The AI generated code in this repository is:
   - `nerdfont.c` (port of [mini.icons](https://nvim-mini.org/mini.nvim/readmes/mini-icons))
-  - `theme_ayu_mirage.c` (port of [ayu colour scheme](https://github.com/ayu-theme/ayu-colors))
+  - `theme_ayu_mirage.h` (port of [ayu colour scheme](https://github.com/ayu-theme/ayu-colors))
 
 Apart from that, AI has been used as a coach to discuss design with, to prompt me back with leading questions to find my own solutions, and to provide some code review and minimal suggestions occasionally, when really stuck.
 
