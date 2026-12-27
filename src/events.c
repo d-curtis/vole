@@ -88,15 +88,27 @@ static VimActionState LookupMotionBinding(const char *motion_str,
 //  kActionParseComplete:  A complete match
 //  kActionParseInvalid:   Can never become a valid command: "gx"
 VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
+  if (vim_buf[0] == '0') {
+    return kActionParseInvalid;
+  }
   const char *motion_buf = vim_buf;
-  for (size_t c = 0; c < strlen(vim_buf); c++) {
-    if (isdigit(vim_buf[c])) {
-      motion_buf++;
-    }
+
+  // Dance over any leading digits
+  action->motion_count = 0;
+  while (isdigit(*motion_buf)) {
+    action->motion_count =
+        MIN(action->motion_count * 10 + (*motion_buf - '0'), INT_MAX);
+    motion_buf++;
   }
 
   VimActionState motion_parse =
       LookupMotionBinding(motion_buf, &action->motion_type);
+
+  if (motion_parse == kActionParseNone && (motion_buf != vim_buf)) {
+    // No motion yet, but we did read a count, so override as pending and wait
+    // for more
+    motion_parse = kActionParsePending;
+  }
 
   return motion_parse;
 }

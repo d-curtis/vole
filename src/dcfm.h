@@ -5,6 +5,7 @@
 #include <ctype.h>
 #include <dirent.h>
 #include <grp.h>
+#include <limits.h>
 #include <locale.h>
 #include <pwd.h>
 #include <stb_ds.h>
