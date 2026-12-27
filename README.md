@@ -1,11 +1,13 @@
 # vole
 
-A terminal directory browser, written to learn C.
+Like its quick and scrappy namesake, this app burrows through directories as a project to practice and play around with C.
+Fairly strongly inspired by the much more complete and professional [vifm](https://github.com/vifm/vifm)
 
-    make run
-    make test
 
-New `.c` files in `src/` are built automatically.
+## Status
+
+Very much not worth trying yet
+
 
 ## Vendored libraries
 
@@ -24,3 +26,4 @@ To look for memory leaks on macOS: `leaks --atExit -- ./build/test`.
 AddressSanitizer, which catches most other memory bugs, is off because Apple clang 17's
 version hangs on macOS 27. After an Xcode update, try
 `make clean test SAN=-fsanitize=address,undefined`.
+
