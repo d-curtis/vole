@@ -2,6 +2,7 @@
 #define DCFM_H
 
 // ----- [ std headers ]
+#include <ctype.h>
 #include <dirent.h>
 #include <grp.h>
 #include <locale.h>

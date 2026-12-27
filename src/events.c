@@ -24,18 +24,39 @@ static const VimMotionBinding kMotionBindings[] = {{"j", kMotionLineDown},
 static const size_t kMotionBindingCount =
     sizeof kMotionBindings / sizeof kMotionBindings[0];
 
-VimActionState LookupMotionBinding(const char *vim_buf,
-                                   VimMotionType *motion_type) {
+// Crawl through a motion attempting to match it to a `VimMotionType` through
+// the `VimMotionBinding` table. Args:
+//  const char *motion_str: The string to match with
+//  VimMotionType *motion_type: Pointer to the result to populate
+//
+// Returns:
+//  kActionParseNone: Empty string
+//  kActionParsePending: motion_str is partial match on >=1 entry in the LUT
+//  kActionParseComplete: motion_str is a complete match
+//  kActionParseInvalid: motion_str does not match any known entries in the LUT
+static VimActionState LookupMotionBinding(const char *motion_str,
+                                          VimMotionType *motion_type) {
+  // Reset
   *motion_type = kMotionNone;
 
-  if (vim_buf[0] == '\0') {
+  // Empty string
+  if (motion_str[0] == '\0') {
     return kActionParseNone;
   }
 
+  // Complete match?
   for (size_t i = 0; i < kMotionBindingCount; i++) {
-    if (strcmp(kMotionBindings[i].key_code, vim_buf) == 0) {
+    if (strcmp(kMotionBindings[i].key_code, motion_str) == 0) {
       *motion_type = kMotionBindings[i].motion_type;
       return kActionParseComplete;
+    }
+  }
+
+  // Partial match?
+  for (size_t i = 0; i < kMotionBindingCount; i++) {
+    if (strncmp(kMotionBindings[i].key_code, motion_str, strlen(motion_str)) ==
+        0) {
+      return kActionParsePending;
     }
   }
 
@@ -67,8 +88,15 @@ VimActionState LookupMotionBinding(const char *vim_buf,
 //  kActionParseComplete:  A complete match
 //  kActionParseInvalid:   Can never become a valid command: "gx"
 VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
+  const char *motion_buf = vim_buf;
+  for (size_t c = 0; c < strlen(vim_buf); c++) {
+    if (isdigit(vim_buf[c])) {
+      motion_buf++;
+    }
+  }
+
   VimActionState motion_parse =
-      LookupMotionBinding(vim_buf, &action->motion_type);
+      LookupMotionBinding(motion_buf, &action->motion_type);
 
   return motion_parse;
 }
