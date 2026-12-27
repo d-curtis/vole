@@ -55,7 +55,7 @@ void FreeDirectory(DirectoryView *view) {
 void DrawTui(AppState *state) {
   tb_clear();
 
-  WidgetStatusLine(state->current_directory.directory_name, &state->theme);
+  WidgetStatusLine(state->vim_buf, state->vim_state, &state->theme);
 
   struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0,
                                            tb_height() - 1};
@@ -88,7 +88,10 @@ int main(int argc, char *argv[]) {
     return err;
   }
 
-  AppState state = {view, theme};
+  char vim_buf[VIM_BUF_LEN] = "";
+  VimActionState vim_state = kActionNone;
+
+  AppState state = {view, theme, vim_buf, vim_state};
 
   while (1) {
     DrawTui(&state);

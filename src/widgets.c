@@ -152,13 +152,16 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
                    theme->text, theme->background_panel, grp->gr_name);
 }
 
-void WidgetStatusLine(const char *path, Theme *theme) {
+void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
+                      Theme *theme) {
   // Draw status line border
   for (int x = 0; x < tb_width(); x++) {
     tb_set_cell(x, tb_height() - 1, ' ', theme->status_text,
                 theme->status_background);
   }
 
-  tb_print(0, tb_height() - 1, theme->status_text, theme->status_background,
-           path);
+  if (vim_state == kActionPending) {
+    tb_print(0, tb_height() - 1, theme->status_text, theme->status_background,
+             vim_buf);
+  }
 }

@@ -23,6 +23,22 @@
 // ----- [ types ]
 
 typedef enum {
+  kActionNone,
+  kActionPending,
+  kActionComplete,
+  kActionInvalid
+} VimActionState;
+typedef enum { kActionGo } VimActionType;
+typedef enum { kLineUp, kLineDown } VimMotionType;
+
+typedef struct {
+  int action_count;
+  VimActionType action_type;
+  int motion_count;
+  VimMotionType motion_type;
+} VimAction;
+
+typedef enum {
   kFile,
   kDirectory,
 } DirectoryElementType;
@@ -42,7 +58,10 @@ typedef struct {
 typedef struct {
   DirectoryView current_directory;
   Theme theme;
+  char *vim_buf; // in-progress vim motion
+  VimActionState vim_state;
 } AppState;
+#define VIM_BUF_LEN 32
 
 // ----- [ main.c ]
 void FreeDirectory(DirectoryView *);
@@ -54,7 +73,7 @@ int CountDigits(int);
 void HumanReadableSize(off_t, char *, size_t);
 void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
-void WidgetStatusLine(const char *, Theme *);
+void WidgetStatusLine(const char *, VimActionState, Theme *);
 
 // ----- [ events.c ]
 void HandleEvents(AppState *);
