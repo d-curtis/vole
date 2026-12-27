@@ -1,5 +1,5 @@
-#ifndef DCFM_H
-#define DCFM_H
+#ifndef VOLE_H
+#define VOLE_H
 
 // ----- [ std headers ]
 #include <ctype.h>

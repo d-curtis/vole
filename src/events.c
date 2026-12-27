@@ -1,4 +1,4 @@
-#include "dcfm.h"
+#include "vole.h"
 
 typedef struct {
   const char *key_code;
@@ -97,7 +97,7 @@ VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
   action->motion_count = 0;
   while (isdigit(*motion_buf)) {
     action->motion_count =
-        MIN(action->motion_count * 10 + (*motion_buf - '0'), INT_MAX);
+        MIN(action->motion_count * 10 + (*motion_buf - '0'), 99999);
     motion_buf++;
   }
 

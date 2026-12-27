@@ -1,4 +1,4 @@
-# dcfm
+# vole
 
 A terminal directory browser, written to learn C.
 
@@ -16,7 +16,7 @@ New `.c` files in `src/` are built automatically.
 ## Debugging
 
 Builds include UndefinedBehaviorSanitizer, which reports bugs such as integer overflow on
-stderr. The UI would garble those reports, so run `./build/dcfm 2>err.log` and read the file.
+stderr. The UI would garble those reports, so run `./build/vl 2>err.log` and read the file.
 If a crash leaves the terminal in a mess, type `reset`.
 
 To look for memory leaks on macOS: `leaks --atExit -- ./build/test`.

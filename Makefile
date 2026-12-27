@@ -9,15 +9,15 @@ SAN = -fsanitize=undefined
 # Every src/*.c is picked up automatically. Tests link against all of them except main.c.
 LIB_OBJS = $(patsubst src/%.c,build/%.o,$(filter-out src/main.c,$(wildcard src/*.c)))
 
-all: build/dcfm
+all: build/vl
 
-run: build/dcfm
-	./build/dcfm
+run: build/vl
+	./build/vl
 
 test: build/test
 	./build/test
 
-build/dcfm: build/main.o $(LIB_OBJS)
+build/vl: build/main.o $(LIB_OBJS)
 	$(CC) $(SAN) -o $@ $^ -lm
 
 build/test: build/test.o $(LIB_OBJS)

@@ -1,7 +1,7 @@
 #include <assert.h>
 #include <stdio.h>
 
-#include "dcfm.h"
+#include "vole.h"
 
 void TestVimGrammar() {
   VimAction action = {0};
