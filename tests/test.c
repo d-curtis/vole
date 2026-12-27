@@ -17,7 +17,7 @@ void TestVimGrammar() {
   ParseVimGrammar("k", &action);
   assert(action.motion_type == kMotionLineUp);
   ParseVimGrammar("G", &action);
-  assert(action.motion_type == kMotionLastLine);
+  assert(action.motion_type == kMotionNamedLine);
   puts("[OK] Single motions");
 
   // Invalid (not in LUT)

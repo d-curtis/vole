@@ -1,5 +1,5 @@
-#ifndef VOLE_H
-#define VOLE_H
+#ifndef DCFM_H
+#define DCFM_H
 
 // ----- [ std headers ]
 #include <ctype.h>
@@ -42,7 +42,7 @@ typedef enum {
   kMotionLineUp,
   kMotionLineDown,
   kMotionFirstLine,
-  kMotionLastLine,
+  kMotionNamedLine,
 } VimMotionType;
 
 typedef struct {

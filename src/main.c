@@ -40,7 +40,7 @@ int main(int argc, char *argv[]) {
   }
 
   char vim_buf[VIM_BUF_LEN] = "";
-  VimActionState vim_state = kActionParsePending;
+  VimActionState vim_state = kActionParseNone;
 
   AppState state = {view, theme, vim_buf, vim_state};
 

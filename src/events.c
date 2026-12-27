@@ -18,7 +18,7 @@ typedef struct {
 
 static const VimMotionBinding kMotionBindings[] = {{"j", kMotionLineDown},
                                                    {"k", kMotionLineUp},
-                                                   {"G", kMotionLastLine},
+                                                   {"G", kMotionNamedLine},
                                                    {"gg", kMotionFirstLine}};
 
 static const size_t kMotionBindingCount =
@@ -61,6 +61,35 @@ static VimActionState LookupMotionBinding(const char *motion_str,
   }
 
   return kActionParseInvalid;
+}
+
+void ApplyVimMoveAction(AppState *state, const VimAction *action) {
+  int count;
+  int target_index;
+  const int last_valid_idx = arrlen(state->current_directory.elements) - 1;
+  switch (action->motion_type) {
+  case kMotionLineDown:
+    count = (action->motion_count == 0) ? 1 : action->motion_count;
+    target_index = state->current_directory.selected_index + count;
+    break;
+  case kMotionLineUp:
+    count = (action->motion_count == 0) ? 1 : action->motion_count;
+    target_index = state->current_directory.selected_index - count;
+    break;
+  case kMotionFirstLine:
+    target_index = 0;
+    break;
+  case kMotionNamedLine:
+    target_index =
+        (action->motion_count == 0) ? last_valid_idx : action->motion_count - 1;
+    break;
+  case kMotionNone:
+    target_index = state->current_directory.selected_index; // No change
+    break;
+  }
+
+  state->current_directory.selected_index =
+      MAX(0, MIN(target_index, last_valid_idx));
 }
 
 // Attempt to match an in-progress vim command, such as "5j", "gg", or "d3G"
@@ -127,19 +156,6 @@ void HandleEvents(AppState *state) {
       tb_shutdown();
       FreeDirectory(&state->current_directory);
       exit(0);
-    case 'k':
-      state->current_directory.selected_index =
-          MAX(0, state->current_directory.selected_index - 1);
-      break;
-    case 'j':
-      state->current_directory.selected_index =
-          MIN(arrlen(state->current_directory.elements) - 1,
-              state->current_directory.selected_index + 1);
-      break;
-    case 'G':
-      state->current_directory.selected_index =
-          arrlen(state->current_directory.elements) - 1;
-      break;
     case 0:
       // No event.ch, it's a special key
       switch (event.key) {
@@ -170,5 +186,19 @@ void HandleEvents(AppState *state) {
   // Process any changes to the vim motion buffer
   VimAction action = {0};
   state->vim_state = ParseVimGrammar(state->vim_buf, &action);
-  // ... Do something with the struct
+  switch (state->vim_state) {
+  case kActionParseComplete:
+    ApplyVimMoveAction(state, &action);
+    state->vim_state = kActionParseNone;
+    state->vim_buf[0] = '\0';
+    break;
+  case kActionParseInvalid:
+    state->vim_state = kActionParseNone;
+    state->vim_buf[0] = '\0';
+    break;
+  case kActionParseNone:
+    break;
+  case kActionParsePending:
+    break;
+  }
 }

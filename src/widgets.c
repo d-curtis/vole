@@ -87,7 +87,7 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
     // Draw line counter
     const size_t kIndexStrLength = CountDigits(arrlen(view->elements)) + 1;
     char index_string[kIndexStrLength];
-    snprintf(index_string, kIndexStrLength, "%d", line_i);
+    snprintf(index_string, kIndexStrLength, "%d", line_i + 1);
     widget_print_str(kContentStartX, kContentStartY + line_i - window_start_idx,
                      kContentStartX + kIndexStrLength, theme->text_muted,
                      theme->background_panel, index_string);
