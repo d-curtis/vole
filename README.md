@@ -2,6 +2,7 @@
 
 Like its quick and scrappy namesake, this app burrows through directories as a project to practice and play around with C.
 Fairly strongly inspired by the much more complete and professional [vifm](https://github.com/vifm/vifm)
+![](docs/readme_image.png)
 
 
 ## Status
