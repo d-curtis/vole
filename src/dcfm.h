@@ -22,6 +22,7 @@
 
 // ----- [ types ]
 
+// -- Vim Actions
 typedef enum {
   kActionParseNone,
   kActionParsePending,
@@ -49,6 +50,7 @@ typedef struct {
   VimMotionType motion_type;
 } VimAction;
 
+// -- Directory data
 typedef enum {
   kFile,
   kDirectory,
@@ -66,15 +68,16 @@ typedef struct {
   DirectoryElement *elements;
 } DirectoryView;
 
+// -- App global model
+#define VIM_BUF_LEN 32
 typedef struct {
   DirectoryView current_directory;
   Theme theme;
   char *vim_buf; // in-progress vim motion
   VimActionState vim_state;
 } AppState;
-#define VIM_BUF_LEN 32
 
-// ----- [ main.c ]
+// ----- [ directory.c ]
 void FreeDirectory(DirectoryView *);
 int ParseDirectory(DirectoryView *, const char *);
 

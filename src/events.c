@@ -1,5 +1,47 @@
 #include "dcfm.h"
 
+typedef struct {
+  const char *key_code;
+  VimActionType action_type;
+} VimActionBinding;
+
+static const VimActionBinding kActionBindings[] = {
+    {"d", kActionDelete}, {"y", kActionYank}, {"c", kActionChange}};
+
+static const size_t kActionBindingCount =
+    sizeof kActionBindings / sizeof kActionBindings[0];
+
+typedef struct {
+  const char *key_code;
+  VimMotionType motion_type;
+} VimMotionBinding;
+
+static const VimMotionBinding kMotionBindings[] = {{"j", kMotionLineDown},
+                                                   {"k", kMotionLineUp},
+                                                   {"G", kMotionLastLine},
+                                                   {"gg", kMotionFirstLine}};
+
+static const size_t kMotionBindingCount =
+    sizeof kMotionBindings / sizeof kMotionBindings[0];
+
+VimActionState LookupMotionBinding(const char *vim_buf,
+                                   VimMotionType *motion_type) {
+  *motion_type = kMotionNone;
+
+  if (vim_buf[0] == '\0') {
+    return kActionParseNone;
+  }
+
+  for (size_t i = 0; i < kMotionBindingCount; i++) {
+    if (strcmp(kMotionBindings[i].key_code, vim_buf) == 0) {
+      *motion_type = kMotionBindings[i].motion_type;
+      return kActionParseComplete;
+    }
+  }
+
+  return kActionParseInvalid;
+}
+
 // Attempt to match an in-progress vim command, such as "5j", "gg", or "d3G"
 // Grammar:
 //  command = [count] motion
@@ -20,16 +62,15 @@
 //  struct VimAction * vim_action: A struct to populate
 //
 // Returns:
-//  kActionNone:      The buffer is empty.
-//  kActionPending:   Valid so far, but needs more keys
-//  kActionComplete:  A complete match
-//  kActionInvalid:   Can never become a valid command: "gx"
+//  kActionParseNone:      The buffer is empty.
+//  kActionParsePending:   Valid so far, but needs more keys
+//  kActionParseComplete:  A complete match
+//  kActionParseInvalid:   Can never become a valid command: "gx"
 VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
-  if (strlen(vim_buf) > 0) {
-    return kActionParsePending;
-  } else {
-    return kActionParseNone;
-  }
+  VimActionState motion_parse =
+      LookupMotionBinding(vim_buf, &action->motion_type);
+
+  return motion_parse;
 }
 
 // Poll for events and process them, updating AppState accordingly.
