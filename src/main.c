@@ -33,7 +33,7 @@ int main(int argc, char *argv[]) {
   Theme theme = kThemeAyuMirage;
 
   DirectoryView view;
-  err = ParseDirectory(&view, argc == 1 ? "/" : argv[1]);
+  err = ParseDirectory(&view, argc == 1 ? "." : argv[1]);
   if (err != 0) {
     tb_shutdown();
     return err;

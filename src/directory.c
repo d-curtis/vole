@@ -32,7 +32,7 @@ int ParseDirectory(DirectoryView *view, const char *path) {
   }
   closedir(dir);
 
-  view->directory_name = path;
+  view->directory_name = strdup(path);
   view->selected_index = 0;
   view->elements = elements;
 
@@ -47,4 +47,24 @@ void FreeDirectory(DirectoryView *view) {
     free(view->elements[i].element_name);
   }
   arrfree(view->elements);
+  free((void *)view->directory_name);
+}
+
+int ChangeDirectory(DirectoryView *cur_view, const char *new_dir) {
+  DirectoryView next_view = {0};
+  int next_path_size = strlen(cur_view->directory_name) + strlen(new_dir) + 2;
+  char next_path[next_path_size];
+
+  snprintf(next_path, next_path_size, "%s/%s", cur_view->directory_name,
+           new_dir);
+
+  int result = ParseDirectory(&next_view, next_path);
+  if (result != 0) {
+    return result;
+  }
+
+  FreeDirectory(cur_view);
+  *cur_view = next_view;
+
+  return 0;
 }

@@ -16,10 +16,10 @@ typedef struct {
   VimMotionType motion_type;
 } VimMotionBinding;
 
-static const VimMotionBinding kMotionBindings[] = {{"j", kMotionLineDown},
-                                                   {"k", kMotionLineUp},
-                                                   {"G", kMotionNamedLine},
-                                                   {"gg", kMotionFirstLine}};
+static const VimMotionBinding kMotionBindings[] = {
+    {"j", kMotionLineDown},   {"k", kMotionLineUp},    {"G", kMotionNamedLine},
+    {"gg", kMotionFirstLine}, {"l", kMotionMoveRight}, {"h", kMotionMoveLeft},
+};
 
 static const size_t kMotionBindingCount =
     sizeof kMotionBindings / sizeof kMotionBindings[0];
@@ -83,13 +83,26 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
     target_index =
         (action->motion_count == 0) ? last_valid_idx : action->motion_count - 1;
     break;
+  case kMotionMoveLeft:
+    target_index = -1;
+    ChangeDirectory(&state->current_directory, "..");
+    break;
+  case kMotionMoveRight:
+    target_index = -1;
+    ChangeDirectory(&state->current_directory,
+                    state->current_directory
+                        .elements[state->current_directory.selected_index]
+                        .element_name);
+    break;
   case kMotionNone:
     target_index = state->current_directory.selected_index; // No change
     break;
   }
 
-  state->current_directory.selected_index =
-      MAX(0, MIN(target_index, last_valid_idx));
+  if (target_index != -1) {
+    state->current_directory.selected_index =
+        MAX(0, MIN(target_index, last_valid_idx));
+  }
 }
 
 // Attempt to match an in-progress vim command, such as "5j", "gg", or "d3G"

@@ -43,6 +43,8 @@ typedef enum {
   kMotionLineDown,
   kMotionFirstLine,
   kMotionNamedLine,
+  kMotionMoveRight,
+  kMotionMoveLeft,
 } VimMotionType;
 
 typedef struct {
@@ -65,7 +67,7 @@ typedef struct {
 } DirectoryElement;
 
 typedef struct {
-  const char *directory_name;
+  char *directory_name;
   int selected_index;
   DirectoryElement *elements;
 } DirectoryView;
@@ -82,6 +84,7 @@ typedef struct {
 // ----- [ directory.c ]
 void FreeDirectory(DirectoryView *);
 int ParseDirectory(DirectoryView *, const char *);
+int ChangeDirectory(DirectoryView *, const char *);
 
 // ----- [ widgets.c ]
 int PrintTruncated(int, int, int, uintattr_t, uintattr_t, const char *);
