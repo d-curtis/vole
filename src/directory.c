@@ -7,7 +7,11 @@
 // Returns:
 //  int: 0 on success, -1 on failure.
 int ParseDirectory(DirectoryView *view, const char *path) {
-  DIR *dir = opendir(path);
+  char *real_path = realpath(path, NULL);
+  if (real_path == NULL) {
+    return -1;
+  }
+  DIR *dir = opendir(real_path);
   if (!dir) {
     return -1;
   }
@@ -32,7 +36,7 @@ int ParseDirectory(DirectoryView *view, const char *path) {
   }
   closedir(dir);
 
-  view->directory_name = strdup(path);
+  view->directory_name = real_path;
   view->selected_index = 0;
   view->elements = elements;
 
