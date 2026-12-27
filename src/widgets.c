@@ -1,0 +1,164 @@
+#include "dcfm.h"
+
+// Prints a string, ending it with "…" if it doesn't fit.
+// Args:
+//  int x, y:             Position of the first character.
+//  int max_x:            Column to stop before (exclusive).
+//  uintattr_t fg, bg:    Text and background colours.
+//  const char *str:      The string to print.
+// Returns:
+//  int: The number of columns drawn.
+int PrintTruncated(int x, int y, int max_x, uintattr_t fg, uintattr_t bg,
+                   const char *str) {
+  if (max_x <= x)
+    return 0;
+
+  if (widget_str_width(str) <= max_x - x)
+    return widget_print_str(x, y, max_x, fg, bg, str);
+
+  // Leave a column free for the ellipsis
+  int width = widget_print_str(x, y, max_x - 1, fg, bg, str);
+  tb_set_cell(x + width, y, U'…', fg, bg);
+  return width + 1;
+}
+
+int CountDigits(int n) {
+  int count = 0;
+  if (n == 0)
+    return 1;
+  while (n != 0) {
+    n /= 10;
+    count++;
+  }
+  return count;
+}
+
+void HumanReadableSize(off_t byte_size, char *buf, size_t buf_len) {
+  char units[7] = {'B', 'K', 'M', 'G', 'T', 'P', 'E'};
+  int divisions = 0;
+  double byte_size_f = (double)byte_size;
+  while (byte_size_f >= 1024 && divisions < 6) {
+    byte_size_f /= 1024;
+    divisions++;
+  }
+  snprintf(buf, buf_len, "%.1f %c", byte_size_f, units[divisions]);
+}
+
+void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
+                         Theme *theme) {
+
+  // TODO make this a general helper function
+  const int kContentStartX = points->x1 + 1;
+  const int kContentEndX = points->x2 - 1; // exclusive
+  const int kContentStartY = points->y1 + 1;
+  const int kContentHeight = points->y2 - points->y1 - 2;
+
+  border_redraw(points, theme->border, theme->background_panel);
+
+  // Fill the background
+  for (int y = kContentStartY; y < kContentStartY + kContentHeight; y++) {
+    for (int x = kContentStartX; x < kContentEndX; x++) {
+      tb_set_cell(x, y, ' ', theme->background_panel, theme->background_panel);
+    }
+  }
+  // TODO ...to here...
+
+  // Directory path over the border, if there's room for at least "╢…╟"
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
+                theme->background_panel);
+    int path_width = PrintTruncated(
+        kContentStartX + 1, points->y1, kContentEndX - 1, theme->border,
+        theme->background_panel, view->directory_name);
+    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
+                theme->border, theme->background_panel);
+  }
+
+  // Figure out a window to the array's lines
+  int window_start_idx = MAX(0, MIN(view->selected_index - (kContentHeight / 2),
+                                    arrlen(view->elements) - kContentHeight));
+
+  for (int line_i = window_start_idx;
+       (line_i < arrlen(view->elements) &&
+        line_i < window_start_idx + kContentHeight);
+       line_i++) {
+    const bool kSelected = line_i == view->selected_index;
+
+    // Draw line counter
+    const size_t kIndexStrLength = CountDigits(arrlen(view->elements)) + 1;
+    char index_string[kIndexStrLength];
+    snprintf(index_string, kIndexStrLength, "%d", line_i);
+    widget_print_str(kContentStartX, kContentStartY + line_i - window_start_idx,
+                     kContentStartX + kIndexStrLength, theme->text_muted,
+                     theme->background_panel, index_string);
+
+    // Right-justified size on disk
+    char size_string[9];
+    HumanReadableSize(view->elements[line_i].element_stat.st_size, size_string,
+                      9);
+    widget_print_str(kContentEndX - 8,
+                     kContentStartY + line_i - window_start_idx, kContentEndX,
+                     theme->text_muted, theme->background_panel, size_string);
+
+    // Draw element name
+    PrintTruncated(kContentStartX + kIndexStrLength,
+                   kContentStartY + line_i - window_start_idx, kContentEndX - 8,
+                   kSelected ? theme->text_on_accent : theme->text,
+                   kSelected ? theme->accent : theme->background_panel,
+                   view->elements[line_i].element_name);
+  }
+}
+
+void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
+                      Theme *theme) {
+  const int kContentStartX = points->x1 + 1;
+  const int kContentEndX = points->x2 - 1; // exclusive
+  const int kContentStartY = points->y1 + 1;
+  const int kContentHeight = points->y2 - points->y1 - 2;
+
+  border_redraw(points, theme->border, theme->background_panel);
+
+  // Fill the background
+  for (int y = kContentStartY; y < kContentStartY + kContentHeight; y++) {
+    for (int x = kContentStartX; x < kContentEndX; x++) {
+      tb_set_cell(x, y, ' ', theme->background_panel, theme->background_panel);
+    }
+  }
+
+  DirectoryElement *selected_element = &view->elements[view->selected_index];
+
+  // File name over the border, if there's room for at least "╢…╟"
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
+                theme->background_panel);
+    int path_width =
+        PrintTruncated(kContentStartX + 1, points->y1, kContentEndX - 1,
+                       theme->border, theme->background_panel,
+                       view->elements[view->selected_index].element_name);
+    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
+                theme->border, theme->background_panel);
+  }
+
+  struct passwd *pwd = getpwuid(selected_element->element_stat.st_uid); // Owner
+  struct group *grp = getgrgid(selected_element->element_stat.st_gid);  // Group
+  char mode_str[16];
+  strmode(selected_element->element_stat.st_mode, mode_str);
+
+  widget_print_str(kContentStartX, kContentStartY, kContentEndX, theme->text,
+                   theme->background_panel, mode_str);
+  widget_print_str(kContentStartX, kContentStartY + 1, kContentEndX,
+                   theme->text, theme->background_panel, pwd->pw_name);
+  widget_print_str(kContentStartX, kContentStartY + 2, kContentEndX,
+                   theme->text, theme->background_panel, grp->gr_name);
+}
+
+void WidgetStatusLine(const char *path, Theme *theme) {
+  // Draw status line border
+  for (int x = 0; x < tb_width(); x++) {
+    tb_set_cell(x, tb_height() - 1, ' ', theme->status_text,
+                theme->status_background);
+  }
+
+  tb_print(0, tb_height() - 1, theme->status_text, theme->status_background,
+           path);
+}
