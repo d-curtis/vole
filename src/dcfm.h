@@ -23,13 +23,24 @@
 // ----- [ types ]
 
 typedef enum {
-  kActionNone,
-  kActionPending,
-  kActionComplete,
-  kActionInvalid
+  kActionParseNone,
+  kActionParsePending,
+  kActionParseComplete,
+  kActionParseInvalid
 } VimActionState;
-typedef enum { kActionGo } VimActionType;
-typedef enum { kLineUp, kLineDown } VimMotionType;
+typedef enum {
+  kActionNone,
+  kActionDelete,
+  kActionYank,
+  kActionChange
+} VimActionType;
+typedef enum {
+  kMotionNone,
+  kMotionLineUp,
+  kMotionLineDown,
+  kMotionFirstLine,
+  kMotionLastLine,
+} VimMotionType;
 
 typedef struct {
   int action_count;
@@ -76,6 +87,7 @@ void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetStatusLine(const char *, VimActionState, Theme *);
 
 // ----- [ events.c ]
+VimActionState ParseVimGrammar(const char *, VimAction *);
 void HandleEvents(AppState *);
 
 #endif

@@ -16,20 +16,19 @@
 //    The two letters must batch, so "dy" is invalid.
 //
 // Args:
-//  char * vim_buf:                 The buffer containing the in-progress
-//  command struct VimAction * vim_action:  A struct for this function to
-//  populate
+//  char * vim_buf: The buffer containing an in-progress command
+//  struct VimAction * vim_action: A struct to populate
 //
 // Returns:
 //  kActionNone:      The buffer is empty.
 //  kActionPending:   Valid so far, but needs more keys
 //  kActionComplete:  A complete match
 //  kActionInvalid:   Can never become a valid command: "gx"
-VimActionState ParseVimGrammar(char *vim_buf, VimAction action) {
+VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
   if (strlen(vim_buf) > 0) {
-    return kActionPending;
+    return kActionParsePending;
   } else {
-    return kActionNone;
+    return kActionParseNone;
   }
 }
 
@@ -88,7 +87,7 @@ void HandleEvents(AppState *state) {
   }
 
   // Process any changes to the vim motion buffer
-  VimAction action;
-  state->vim_state = ParseVimGrammar(state->vim_buf, action);
+  VimAction action = {0};
+  state->vim_state = ParseVimGrammar(state->vim_buf, &action);
   // ... Do something with the struct
 }

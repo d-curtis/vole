@@ -160,7 +160,7 @@ void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
                 theme->status_background);
   }
 
-  if (vim_state == kActionPending) {
+  if (vim_state == kActionParsePending) {
     tb_print(0, tb_height() - 1, theme->status_text, theme->status_background,
              vim_buf);
   }
