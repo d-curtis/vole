@@ -6,7 +6,8 @@
 void DrawTui(AppState *state) {
   tb_clear();
 
-  WidgetStatusLine(state->vim_buf, state->vim_state, &state->theme);
+  WidgetStatusLine(state->vim_buf, state->vim_state, state->search_buf,
+                   state->active_mode, &state->theme);
 
   struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0,
                                            tb_height() - 1};
@@ -41,8 +42,10 @@ int main(int argc, char *argv[]) {
 
   char vim_buf[VIM_BUF_LEN] = "";
   VimActionState vim_state = kActionParseNone;
+  char search_buf[VIM_BUF_LEN] = "";
+  ActiveMode active_mode = kModeNormal;
 
-  AppState state = {view, theme, vim_buf, vim_state};
+  AppState state = {view, theme, vim_buf, vim_state, search_buf, active_mode};
 
   while (1) {
     DrawTui(&state);

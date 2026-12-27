@@ -27,6 +27,7 @@
 typedef enum { kTruncateLeft, kTruncateRight } TruncateSide;
 
 // -- Vim Actions
+typedef enum { kModeNormal, kModeSearching, kModeAction } ActiveMode;
 typedef enum {
   kActionParseNone,
   kActionParsePending,
@@ -87,6 +88,8 @@ typedef struct {
   Theme theme;
   char *vim_buf; // in-progress vim motion
   VimActionState vim_state;
+  char *search_buf;
+  ActiveMode active_mode;
 } AppState;
 
 // ----- [ directory.c ]
@@ -101,7 +104,8 @@ int CountDigits(int);
 void HumanReadableSize(off_t, char *, size_t);
 void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
-void WidgetStatusLine(const char *, VimActionState, Theme *);
+void WidgetStatusLine(const char *, VimActionState, const char *, ActiveMode,
+                      Theme *);
 
 // ----- [ nerdfont.c ]
 FileIcon LookupFileIcon(const char *, DirectoryElementType);

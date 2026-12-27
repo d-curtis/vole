@@ -162,6 +162,7 @@ void HandleEvents(AppState *state) {
   struct tb_event event;
   tb_poll_event(&event);
   size_t vim_buf_len = strlen(state->vim_buf);
+  size_t search_buf_len = strlen(state->search_buf);
 
   if (event.type == TB_EVENT_KEY) {
     switch (event.ch) {
@@ -169,6 +170,10 @@ void HandleEvents(AppState *state) {
       tb_shutdown();
       FreeDirectory(&state->current_directory);
       exit(0);
+    case '/':
+      state->active_mode = kModeSearching;
+      state->search_buf[0] = '/';
+      break;
     case 0:
       // No event.ch, it's a special key
       switch (event.key) {
@@ -184,14 +189,27 @@ void HandleEvents(AppState *state) {
       case TB_KEY_ESC:
         // Reset vim motion
         state->vim_buf[0] = '\0';
+        state->search_buf[0] = '\0';
+        state->active_mode = kModeNormal;
         break;
       }
 
       break;
     default:
-      if (vim_buf_len < VIM_BUF_LEN - 1) {
-        state->vim_buf[vim_buf_len] = event.ch;
-        state->vim_buf[vim_buf_len + 1] = '\0';
+      switch (state->active_mode) {
+      case kModeSearching:
+        if (search_buf_len < VIM_BUF_LEN - 1) {
+          state->search_buf[search_buf_len] = event.ch;
+          state->search_buf[search_buf_len + 1] = '\0';
+        }
+        break;
+      case kModeAction:
+      case kModeNormal:
+        if (vim_buf_len < VIM_BUF_LEN - 1) {
+          state->vim_buf[vim_buf_len] = event.ch;
+          state->vim_buf[vim_buf_len + 1] = '\0';
+        }
+        break;
       }
     }
   }
