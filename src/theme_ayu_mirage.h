@@ -41,6 +41,18 @@ static const Theme kThemeAyuMirage = {
     .directory = 0xffd173,  // Directory
     .symlink = 0x95e6cb,    // palette regexp
     .executable = 0xd5ff80, // palette string
+    .icon_colors =
+        {
+            [kIconAzure] = 0x5ccfe6,  // MiniIconsAzure
+            [kIconBlue] = 0x73d0ff,   // MiniIconsBlue
+            [kIconCyan] = 0x95e6cb,   // MiniIconsCyan
+            [kIconGreen] = 0xd5ff80,  // MiniIconsGreen
+            [kIconGrey] = 0xcccac2,   // MiniIconsGrey
+            [kIconOrange] = 0xffad66, // MiniIconsOrange
+            [kIconPurple] = 0xd3b8f9, // MiniIconsPurple
+            [kIconRed] = 0xff6666,    // MiniIconsRed
+            [kIconYellow] = 0xffdfb3, // MiniIconsYellow
+        },
 
     .status_text = 0xcccac2,       // lualine section c
     .status_background = 0x101521, // lualine section c

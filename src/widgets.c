@@ -49,7 +49,7 @@ void HumanReadableSize(off_t byte_size, char *buf, size_t buf_len) {
     byte_size_f /= 1024;
     divisions++;
   }
-  snprintf(buf, buf_len, "%.1f %c", byte_size_f, units[divisions]);
+  snprintf(buf, buf_len, "%6.1f %c", byte_size_f, units[divisions]);
 }
 
 void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
@@ -97,7 +97,8 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
     char index_string[kIndexStrLength];
     snprintf(index_string, kIndexStrLength, "%d", line_i + 1);
     widget_print_str(kContentStartX, kContentStartY + line_i - window_start_idx,
-                     kContentStartX + kIndexStrLength, theme->text_muted,
+                     kContentStartX + kIndexStrLength,
+                     kSelected ? theme->accent : theme->text_muted,
                      theme->background_panel, index_string);
 
     // Right-justified size on disk
@@ -108,8 +109,15 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                      kContentStartY + line_i - window_start_idx, kContentEndX,
                      theme->text_muted, theme->background_panel, size_string);
 
+    // Draw element icon
+    FileIcon icon = LookupFileIcon(view->elements[line_i].element_name,
+                                   view->elements[line_i].element_type);
+    tb_set_cell(kContentStartX + kIndexStrLength,
+                kContentStartY + line_i - window_start_idx, icon.glyph,
+                theme->icon_colors[icon.color], theme->background_panel);
+
     // Draw element name
-    PrintTruncated(kContentStartX + kIndexStrLength,
+    PrintTruncated(kContentStartX + kIndexStrLength + 3,
                    kContentStartY + line_i - window_start_idx, kContentEndX - 8,
                    kSelected ? theme->text_on_accent : theme->text,
                    kSelected ? theme->accent : theme->background_panel,

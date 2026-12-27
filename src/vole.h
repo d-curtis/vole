@@ -74,6 +74,12 @@ typedef struct {
   DirectoryElement *elements;
 } DirectoryView;
 
+// -- Icons
+typedef struct {
+  uint32_t glyph;  // Unicode code point, ready for tb_set_cell
+  IconColor color; // index into Theme.icon_colors
+} FileIcon;
+
 // -- App global model
 #define VIM_BUF_LEN 32
 typedef struct {
@@ -96,6 +102,9 @@ void HumanReadableSize(off_t, char *, size_t);
 void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetStatusLine(const char *, VimActionState, Theme *);
+
+// ----- [ nerdfont.c ]
+FileIcon LookupFileIcon(const char *, DirectoryElementType);
 
 // ----- [ events.c ]
 VimActionState ParseVimGrammar(const char *, VimAction *);

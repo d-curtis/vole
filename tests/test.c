@@ -95,8 +95,28 @@ void TestVimGrammar() {
   puts("[OK] 5x -> invalid");
 }
 
+void TestFileIcons() {
+  FileIcon c = LookupFileIcon("main.c", kFile);
+  assert(c.glyph == 0xF0671 && c.color == kIconBlue);
+  assert(LookupFileIcon("photo.PNG", kFile).glyph == 0xF0E2D);
+  assert(LookupFileIcon("Makefile", kFile).glyph == 0xF1064);
+  puts("[OK] Known files");
+
+  FileIcon unknown = LookupFileIcon("noext", kFile);
+  assert(unknown.glyph == 0xF0214 && unknown.color == kIconGrey);
+  assert(LookupFileIcon("x.", kFile).glyph == unknown.glyph);
+  assert(LookupFileIcon("x.zzz", kFile).glyph == unknown.glyph);
+  puts("[OK] Unknown files -> default");
+
+  assert(LookupFileIcon("src", kDirectory).glyph == 0xF0D09);
+  assert(LookupFileIcon("main.c", kDirectory).glyph == 0xF024B);
+  puts("[OK] Directories");
+}
+
 int main(void) {
   puts("===== Test Vim Grammar =====");
   TestVimGrammar();
+  puts("===== Test File Icons =====");
+  TestFileIcons();
   puts("=====  All tests OK!   =====");
 }

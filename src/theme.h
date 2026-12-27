@@ -6,6 +6,20 @@
 
 #include <stdint.h>
 
+// The colours icons can have, as indexes into Theme.icon_colors
+typedef enum {
+  kIconAzure,
+  kIconBlue,
+  kIconCyan,
+  kIconGreen,
+  kIconGrey,
+  kIconOrange,
+  kIconPurple,
+  kIconRed,
+  kIconYellow,
+  kIconColorCount, // not a colour: keep last
+} IconColor;
+
 typedef struct {
   // Background layers
   uint32_t background_sunken;
@@ -49,6 +63,7 @@ typedef struct {
   uint32_t directory;
   uint32_t symlink;
   uint32_t executable;
+  uint32_t icon_colors[kIconColorCount];
 
   // Status line
   uint32_t status_text;
