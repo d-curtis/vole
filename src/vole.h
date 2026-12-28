@@ -74,6 +74,7 @@ typedef struct {
   char *directory_name;
   int selected_index;
   DirectoryElement *elements;
+  int *search_matches;
 } DirectoryView;
 
 // -- Icons
@@ -114,5 +115,8 @@ FileIcon LookupFileIcon(const char *, DirectoryElementType);
 // ----- [ events.c ]
 VimActionState ParseVimGrammar(const char *, VimAction *);
 void HandleEvents(AppState *);
+
+// ----- [ search.c ]
+int *FindElementsByName(DirectoryView *, const char *, int *, int);
 
 #endif

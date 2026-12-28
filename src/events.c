@@ -220,6 +220,8 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   case TB_KEY_ESC:
     // Reset vim motion
     state->active_mode = kModeNormal;
+    arrfree(state->current_directory.search_matches);
+    state->search_buf[0] = '\0';
     break;
 
   case TB_KEY_BACKSPACE:
@@ -243,6 +245,20 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   }
 
   // Process any changes to the search buffer
+  if (state->search_buf[0] == '\0') {
+    arrfree(state->current_directory.search_matches);
+    return;
+  }
+
+  int re_err = 0;
+  int *re_matches = FindElementsByName(&state->current_directory,
+                                       state->search_buf, &re_err, 0);
+  if (re_err != 0) {
+    // TODO: Set some flag somewhere to show expr is invalid?
+  } else {
+    arrfree(state->current_directory.search_matches);
+    state->current_directory.search_matches = re_matches;
+  }
 }
 
 // Poll for events and process them, updating AppState accordingly.

@@ -40,6 +40,7 @@ int ParseDirectory(DirectoryView *view, const char *path) {
   view->directory_name = real_path;
   view->selected_index = 0;
   view->elements = elements;
+  view->search_matches = NULL;
 
   return 0;
 }
@@ -52,6 +53,7 @@ void FreeDirectory(DirectoryView *view) {
     free(view->elements[i].element_name);
   }
   arrfree(view->elements);
+  arrfree(view->search_matches);
   free((void *)view->directory_name);
 }
 

@@ -117,11 +117,26 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                 theme->icon_colors[icon.color], theme->background_panel);
 
     // Draw element name
+    bool is_match = false;
+    for (int match_i = 0; match_i < arrlen(view->search_matches); match_i++) {
+      if (line_i == view->search_matches[match_i]) {
+        is_match = true;
+        break;
+      }
+    }
+    uint32_t elem_fg = (kSelected)  ? theme->text_on_accent
+                       : (is_match) ? theme->match_text
+                                    : theme->text;
+    uint32_t elem_bg =
+        (kSelected)
+            ? ((is_match) ? theme->match_background_current : theme->accent)
+        : (is_match) ? theme->match_background
+                     : theme->background_panel;
+
     PrintTruncated(kContentStartX + kIndexStrLength + 3,
                    kContentStartY + line_i - window_start_idx, kContentEndX - 8,
-                   kSelected ? theme->text_on_accent : theme->text,
-                   kSelected ? theme->accent : theme->background_panel,
-                   view->elements[line_i].element_name, kTruncateRight);
+                   elem_fg, elem_bg, view->elements[line_i].element_name,
+                   kTruncateRight);
   }
 }
 
