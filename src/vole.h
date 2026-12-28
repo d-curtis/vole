@@ -8,6 +8,7 @@
 #include <limits.h>
 #include <locale.h>
 #include <pwd.h>
+#include <regex.h>
 #include <stb_ds.h>
 #include <stdio.h>
 
