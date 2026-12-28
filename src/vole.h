@@ -118,5 +118,6 @@ void HandleEvents(AppState *);
 
 // ----- [ search.c ]
 int *FindElementsByName(DirectoryView *, const char *, int *, int);
+int FindNextIndex(int *, int);
 
 #endif

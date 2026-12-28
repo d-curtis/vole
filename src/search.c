@@ -29,3 +29,24 @@ int *FindElementsByName(DirectoryView *view, const char *re_str, int *re_err,
 
   return matched_elements;
 }
+
+// Find the next match after the current row, wrapping round to the first
+// Args:
+//  int *search_matches:  stb_ds array of matching indexes, in ascending order
+//  int current_index:    The row to search from (not included)
+// Returns:
+//  Index of the next matching element, or -1 if there are no matches
+//
+int FindNextIndex(int *search_matches, int current_index) {
+  if (arrlen(search_matches) == 0) {
+    return -1;
+  }
+
+  for (int i = 0; i < arrlen(search_matches); i++) {
+    if (search_matches[i] > current_index) {
+      return search_matches[i];
+    }
+  }
+
+  return search_matches[0];
+}

@@ -233,9 +233,14 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
     }
     break;
 
-  case TB_KEY_ENTER:
-    // TODO: Next match
+  case TB_KEY_ENTER: {
+    int next_index = FindNextIndex(state->current_directory.search_matches,
+                                   state->current_directory.selected_index);
+    if (next_index >= 0) {
+      state->current_directory.selected_index = next_index;
+    }
     break;
+  }
   case 0:
     if (search_buf_len < VIM_BUF_LEN - 1) {
       state->search_buf[search_buf_len] = event->ch;
