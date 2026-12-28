@@ -1,5 +1,4 @@
 #include "vole.h"
-#include <_string.h>
 
 // ===== ===== ===== ===== =====
 

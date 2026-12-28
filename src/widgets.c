@@ -170,21 +170,24 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
 
 void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
                       const char *search_buf, ActiveMode mode, Theme *theme) {
-  // Draw status line border
+  // Draw status line background
   for (int x = 0; x < tb_width(); x++) {
     tb_set_cell(x, tb_height() - 1, ' ', theme->status_text,
                 theme->status_background);
   }
+
   switch (mode) {
-  case kModeAction:
-    tb_print(0, tb_height() - 1, theme->status_text, theme->status_background,
+  case kModeNormal:
+    tb_set_cell(0, tb_height() - 1, '>', theme->status_text,
+                theme->status_background);
+    tb_print(1, tb_height() - 1, theme->status_text, theme->status_background,
              vim_buf);
     break;
   case kModeSearching:
-    tb_print(0, tb_height() - 1, theme->status_text, theme->status_background,
+    tb_set_cell(0, tb_height() - 1, '/', theme->status_text,
+                theme->status_background);
+    tb_print(1, tb_height() - 1, theme->status_text, theme->status_background,
              search_buf);
-    break;
-  case kModeNormal:
     break;
   }
 }

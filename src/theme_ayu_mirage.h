@@ -1,6 +1,6 @@
-// Ayu Mirage as it looks in Neovim with https://github.com/Shatur/neovim-ayu (e5a9f0f).
-// The trailing comments name the matching Neovim highlight group, or the
-// plugin's palette colour where no group fits.
+// Ayu Mirage as it looks in Neovim with https://github.com/Shatur/neovim-ayu
+// (e5a9f0f). The trailing comments name the matching Neovim highlight group, or
+// the plugin's palette colour where no group fits.
 #ifndef THEME_AYU_MIRAGE_H
 #define THEME_AYU_MIRAGE_H
 

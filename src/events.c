@@ -155,63 +155,43 @@ VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
   return motion_parse;
 }
 
-// Poll for events and process them, updating AppState accordingly.
-// Args:
-//  AppState *state:  Pointer to the AppState to update.
-void HandleEvents(AppState *state) {
-  struct tb_event event;
-  tb_poll_event(&event);
+static void HandleKeyNormal(AppState *state, struct tb_event *event) {
   size_t vim_buf_len = strlen(state->vim_buf);
-  size_t search_buf_len = strlen(state->search_buf);
-
-  if (event.type == TB_EVENT_KEY) {
-    switch (event.ch) {
-    case 'q':
-      tb_shutdown();
-      FreeDirectory(&state->current_directory);
-      exit(0);
-    case '/':
-      state->active_mode = kModeSearching;
-      state->search_buf[0] = '/';
+  switch (event->ch) {
+  case 'q':
+    tb_shutdown();
+    FreeDirectory(&state->current_directory);
+    exit(0);
+  case '/':
+    state->vim_buf[0] = '\0';
+    state->search_buf[0] = '\0';
+    state->active_mode = kModeSearching;
+    break;
+  case 0:
+    // No event.ch, it's a special key
+    switch (event->key) {
+    case TB_KEY_CTRL_D:
+      state->current_directory.selected_index =
+          MIN(state->current_directory.selected_index + 10,
+              arrlen(state->current_directory.elements) - 1);
       break;
-    case 0:
-      // No event.ch, it's a special key
-      switch (event.key) {
-      case TB_KEY_CTRL_D:
-        state->current_directory.selected_index =
-            MIN(state->current_directory.selected_index + 10,
-                arrlen(state->current_directory.elements) - 1);
-        break;
-      case TB_KEY_CTRL_U:
-        state->current_directory.selected_index =
-            MAX(state->current_directory.selected_index - 10, 0);
-        break;
-      case TB_KEY_ESC:
-        // Reset vim motion
-        state->vim_buf[0] = '\0';
-        state->search_buf[0] = '\0';
-        state->active_mode = kModeNormal;
-        break;
-      }
-
+    case TB_KEY_CTRL_U:
+      state->current_directory.selected_index =
+          MAX(state->current_directory.selected_index - 10, 0);
       break;
-    default:
-      switch (state->active_mode) {
-      case kModeSearching:
-        if (search_buf_len < VIM_BUF_LEN - 1) {
-          state->search_buf[search_buf_len] = event.ch;
-          state->search_buf[search_buf_len + 1] = '\0';
-        }
-        break;
-      case kModeAction:
-      case kModeNormal:
-        if (vim_buf_len < VIM_BUF_LEN - 1) {
-          state->vim_buf[vim_buf_len] = event.ch;
-          state->vim_buf[vim_buf_len + 1] = '\0';
-        }
-        break;
-      }
+    case TB_KEY_ESC:
+      // Reset vim motion
+      state->vim_buf[0] = '\0';
+      state->active_mode = kModeNormal;
+      break;
     }
+    break;
+  default:
+    if (vim_buf_len < VIM_BUF_LEN - 1) {
+      state->vim_buf[vim_buf_len] = event->ch;
+      state->vim_buf[vim_buf_len + 1] = '\0';
+    }
+    break;
   }
 
   // Process any changes to the vim motion buffer
@@ -231,5 +211,53 @@ void HandleEvents(AppState *state) {
     break;
   case kActionParsePending:
     break;
+  }
+}
+
+static void HandleKeySearching(AppState *state, struct tb_event *event) {
+  size_t search_buf_len = strlen(state->search_buf);
+  switch (event->key) {
+  case TB_KEY_ESC:
+    // Reset vim motion
+    state->active_mode = kModeNormal;
+    break;
+
+  case TB_KEY_BACKSPACE:
+  case TB_KEY_BACKSPACE2:
+    if (search_buf_len > 0) {
+      state->search_buf[search_buf_len - 1] = '\0';
+    } else {
+      state->active_mode = kModeNormal;
+    }
+    break;
+
+  case TB_KEY_ENTER:
+    // TODO: Next match
+    break;
+  case 0:
+    if (search_buf_len < VIM_BUF_LEN - 1) {
+      state->search_buf[search_buf_len] = event->ch;
+      state->search_buf[search_buf_len + 1] = '\0';
+    }
+    break;
+  }
+
+  // Process any changes to the search buffer
+}
+
+// Poll for events and process them, updating AppState accordingly.
+// Args:
+//  AppState *state:  Pointer to the AppState to update.
+void HandleEvents(AppState *state) {
+  struct tb_event event;
+  tb_poll_event(&event);
+  if (event.type == TB_EVENT_KEY) {
+    switch (state->active_mode) {
+    case kModeNormal:
+      HandleKeyNormal(state, &event);
+      break;
+    case kModeSearching:
+      HandleKeySearching(state, &event);
+    }
   }
 }

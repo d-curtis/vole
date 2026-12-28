@@ -27,7 +27,7 @@
 typedef enum { kTruncateLeft, kTruncateRight } TruncateSide;
 
 // -- Vim Actions
-typedef enum { kModeNormal, kModeSearching, kModeAction } ActiveMode;
+typedef enum { kModeNormal, kModeSearching } ActiveMode;
 typedef enum {
   kActionParseNone,
   kActionParsePending,
