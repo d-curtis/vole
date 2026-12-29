@@ -2,60 +2,60 @@
 
 typedef struct {
   const char *key_code;
-  VimActionType action_type;
-} VimActionBinding;
+  VimCommandType command_type;
+} VimCommandBinding;
 
-static const VimActionBinding kActionBindings[] = {
-    {"d", kActionDelete}, {"y", kActionYank}, {"c", kActionChange}};
+static const VimCommandBinding kCommandBindings[] = {
+    {"j", kCommandLineDown},
+    {"k", kCommandLineUp},
+    {"G", kCommandNamedLine},
+    {"gg", kCommandFirstLine},
+    {"l", kCommandMoveRight},
+    {"h", kCommandMoveLeft},
+    {"n", kCommandNextSearch},
+    {"N", kCommandPrevSearch},
+    {"sn", kCommandSortName},
+    {"sm", kCommandSortModified},
+    {"ss", kCommandSortSize},
+    {"se", kCommandSortExtension},
+    {"sr", kCommandSortToggleReverse},
+    {"sd", kCommandSortToggleDirectoriesFirst}};
 
-static const size_t kActionBindingCount =
-    sizeof kActionBindings / sizeof kActionBindings[0];
+static const size_t kCommandBindingCount =
+    sizeof kCommandBindings / sizeof kCommandBindings[0];
 
-typedef struct {
-  const char *key_code;
-  VimMotionType motion_type;
-} VimMotionBinding;
-
-static const VimMotionBinding kMotionBindings[] = {
-    {"j", kMotionLineDown},   {"k", kMotionLineUp},    {"G", kMotionNamedLine},
-    {"gg", kMotionFirstLine}, {"l", kMotionMoveRight}, {"h", kMotionMoveLeft},
-    {"n", kMotionNextSearch}, {"N", kMotionPrevSearch}};
-
-static const size_t kMotionBindingCount =
-    sizeof kMotionBindings / sizeof kMotionBindings[0];
-
-// Crawl through a motion attempting to match it to a `VimMotionType` through
-// the `VimMotionBinding` table. Args:
-//  const char *motion_str: The string to match with
-//  VimMotionType *motion_type: Pointer to the result to populate
+// Crawl through a command attempting to match it to a `VimCommandType` through
+// the `VimCommandBinding` table. Args:
+//  const char *command_str: The string to match with
+//  VimCommandType *command_type: Pointer to the result to populate
 //
 // Returns:
 //  kActionParseNone: Empty string
-//  kActionParsePending: motion_str is partial match on >=1 entry in the LUT
-//  kActionParseComplete: motion_str is a complete match
-//  kActionParseInvalid: motion_str does not match any known entries in the LUT
-static VimActionState LookupMotionBinding(const char *motion_str,
-                                          VimMotionType *motion_type) {
+//  kActionParsePending: command_str is partial match on >=1 entry in the LUT
+//  kActionParseComplete: command_str is a complete match
+//  kActionParseInvalid: command_str does not match any known entries in the LUT
+static VimActionState LookupCommandBinding(const char *command_str,
+                                           VimCommandType *command_type) {
   // Reset
-  *motion_type = kMotionNone;
+  *command_type = kCommandNone;
 
   // Empty string
-  if (motion_str[0] == '\0') {
+  if (command_str[0] == '\0') {
     return kActionParseNone;
   }
 
   // Complete match?
-  for (size_t i = 0; i < kMotionBindingCount; i++) {
-    if (strcmp(kMotionBindings[i].key_code, motion_str) == 0) {
-      *motion_type = kMotionBindings[i].motion_type;
+  for (size_t i = 0; i < kCommandBindingCount; i++) {
+    if (strcmp(kCommandBindings[i].key_code, command_str) == 0) {
+      *command_type = kCommandBindings[i].command_type;
       return kActionParseComplete;
     }
   }
 
   // Partial match?
-  for (size_t i = 0; i < kMotionBindingCount; i++) {
-    if (strncmp(kMotionBindings[i].key_code, motion_str, strlen(motion_str)) ==
-        0) {
+  for (size_t i = 0; i < kCommandBindingCount; i++) {
+    if (strncmp(kCommandBindings[i].key_code, command_str,
+                strlen(command_str)) == 0) {
       return kActionParsePending;
     }
   }
@@ -63,36 +63,35 @@ static VimActionState LookupMotionBinding(const char *motion_str,
   return kActionParseInvalid;
 }
 
-void ApplyVimMoveAction(AppState *state, const VimAction *action) {
-  int count = (action->motion_count == 0) ? 1 : action->motion_count;
+void ApplyVimCommand(AppState *state, const VimCommand *command) {
+  int count = (command->count == 0) ? 1 : command->count;
   int target_index;
 
   const int last_valid_idx = arrlen(state->current_directory.elements) - 1;
-  switch (action->motion_type) {
+  switch (command->type) {
 
-  case kMotionLineDown:
+  case kCommandLineDown:
     target_index = state->current_directory.selected_index + count;
     break;
 
-  case kMotionLineUp:
+  case kCommandLineUp:
     target_index = state->current_directory.selected_index - count;
     break;
 
-  case kMotionFirstLine:
+  case kCommandFirstLine:
     target_index = 0;
     break;
 
-  case kMotionNamedLine:
-    target_index =
-        (action->motion_count == 0) ? last_valid_idx : action->motion_count - 1;
+  case kCommandNamedLine:
+    target_index = (command->count == 0) ? last_valid_idx : command->count - 1;
     break;
 
-  case kMotionMoveLeft:
+  case kCommandMoveLeft:
     target_index = -1;
     ChangeDirectory(&state->current_directory, "..");
     break;
 
-  case kMotionMoveRight:
+  case kCommandMoveRight:
     target_index = -1;
     ChangeDirectory(&state->current_directory,
                     state->current_directory
@@ -100,7 +99,7 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
                         .element_name);
     break;
 
-  case kMotionNextSearch:
+  case kCommandNextSearch:
     target_index = state->current_directory.selected_index;
     while (count > 0) {
       target_index =
@@ -109,7 +108,7 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
     }
     break;
 
-  case kMotionPrevSearch:
+  case kCommandPrevSearch:
     target_index = state->current_directory.selected_index;
     while (count > 0) {
       target_index =
@@ -118,7 +117,37 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
     }
     break;
 
-  case kMotionNone:
+  case kCommandSortName:
+    state->current_directory.sort_type = kSortName;
+    target_index = state->current_directory.selected_index; // No change
+    break;
+
+  case kCommandSortModified:
+    state->current_directory.sort_type = kSortModified;
+    target_index = state->current_directory.selected_index; // No change
+    break;
+
+  case kCommandSortSize:
+    state->current_directory.sort_type = kSortSize;
+    target_index = state->current_directory.selected_index; // No change
+    break;
+
+  case kCommandSortExtension:
+    state->current_directory.sort_type = kSortExtension;
+    target_index = state->current_directory.selected_index; // No change
+    break;
+
+  case kCommandSortToggleReverse:
+    state->current_directory.sort_flags ^= kSortFlagReverse;
+    target_index = state->current_directory.selected_index; // No change
+    break;
+
+  case kCommandSortToggleDirectoriesFirst:
+    state->current_directory.sort_flags ^= kSortFlagDirectoriesFirst;
+    target_index = state->current_directory.selected_index; // No change
+    break;
+
+  case kCommandNone:
     target_index = state->current_directory.selected_index; // No change
     break;
   }
@@ -129,54 +158,49 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
   }
 }
 
-// Attempt to match an in-progress vim command, such as "5j", "gg", or "d3G"
+// Attempt to match an in-progress vim command, such as "5j", "gg", or "sn"
 // Grammar:
-//  command = [count] motion
-//          | [count] action [count] (motion | action)
+//  command = [count] keys
 //  count   = a digit 1-9, then optionally any other digits 0-9
-//  action  = "d" | "y" | "c" etc.
-//  motion  = "j" | "k" | "G" | "gg" | etc.
+//  keys    = any key_code in kCommandBindings: "j" | "gg" | "sn" | etc.
 //
 // Notes:
 //  - Reads left to right, starts from the beginning on every call.
 //  - A missing count is 0.
-//  - Two counts multiple; "2d3j" is the same as "d6j".
-//  - A repeated action applies to whole lines: "dd", "3dd".
-//    The two letters must batch, so "dy" is invalid.
+//  - Commands with no use for a count ignore it: "5sn" is the same as "sn".
 //
 // Args:
 //  char * vim_buf: The buffer containing an in-progress command
-//  struct VimAction * vim_action: A struct to populate
+//  VimCommand * command: A struct to populate
 //
 // Returns:
 //  kActionParseNone:      The buffer is empty.
 //  kActionParsePending:   Valid so far, but needs more keys
 //  kActionParseComplete:  A complete match
 //  kActionParseInvalid:   Can never become a valid command: "gx"
-VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
+VimActionState ParseVimGrammar(const char *vim_buf, VimCommand *command) {
   if (vim_buf[0] == '0') {
     return kActionParseInvalid;
   }
-  const char *motion_buf = vim_buf;
+  const char *command_buf = vim_buf;
 
   // Dance over any leading digits
-  action->motion_count = 0;
-  while (isdigit(*motion_buf)) {
-    action->motion_count =
-        MIN(action->motion_count * 10 + (*motion_buf - '0'), 99999);
-    motion_buf++;
+  command->count = 0;
+  while (isdigit(*command_buf)) {
+    command->count = MIN(command->count * 10 + (*command_buf - '0'), 99999);
+    command_buf++;
   }
 
-  VimActionState motion_parse =
-      LookupMotionBinding(motion_buf, &action->motion_type);
+  VimActionState command_parse =
+      LookupCommandBinding(command_buf, &command->type);
 
-  if (motion_parse == kActionParseNone && (motion_buf != vim_buf)) {
-    // No motion yet, but we did read a count, so override as pending and wait
+  if (command_parse == kActionParseNone && (command_buf != vim_buf)) {
+    // No command yet, but we did read a count, so override as pending and wait
     // for more
-    motion_parse = kActionParsePending;
+    command_parse = kActionParsePending;
   }
 
-  return motion_parse;
+  return command_parse;
 }
 
 static void HandleKeyNormal(AppState *state, struct tb_event *event) {
@@ -215,7 +239,7 @@ static void HandleKeyNormal(AppState *state, struct tb_event *event) {
       break;
 
     case TB_KEY_ESC:
-      // Reset vim motion
+      // Reset vim command
       state->vim_buf[0] = '\0';
       state->active_mode = kModeNormal;
       // Reset search
@@ -232,12 +256,12 @@ static void HandleKeyNormal(AppState *state, struct tb_event *event) {
     break;
   }
 
-  // Process any changes to the vim motion buffer
-  VimAction action = {0};
-  state->vim_state = ParseVimGrammar(state->vim_buf, &action);
+  // Process any changes to the vim command buffer
+  VimCommand command = {0};
+  state->vim_state = ParseVimGrammar(state->vim_buf, &command);
   switch (state->vim_state) {
   case kActionParseComplete:
-    ApplyVimMoveAction(state, &action);
+    ApplyVimCommand(state, &command);
     state->vim_state = kActionParseNone;
     state->vim_buf[0] = '\0';
     break;
@@ -256,7 +280,7 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   size_t search_buf_len = strlen(state->search_buf);
   switch (event->key) {
   case TB_KEY_ESC:
-    // Reset vim motion
+    // Reset vim command
     state->active_mode = kModeNormal;
     arrfree(state->current_directory.search_matches);
     state->search_buf[0] = '\0';

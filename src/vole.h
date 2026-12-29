@@ -36,29 +36,27 @@ typedef enum {
   kActionParseInvalid
 } VimActionState;
 typedef enum {
-  kActionNone,
-  kActionDelete,
-  kActionYank,
-  kActionChange
-} VimActionType;
-typedef enum {
-  kMotionNone,
-  kMotionLineUp,
-  kMotionLineDown,
-  kMotionFirstLine,
-  kMotionNamedLine,
-  kMotionMoveRight,
-  kMotionMoveLeft,
-  kMotionNextSearch,
-  kMotionPrevSearch,
-} VimMotionType;
+  kCommandNone,
+  kCommandLineUp,
+  kCommandLineDown,
+  kCommandFirstLine,
+  kCommandNamedLine,
+  kCommandMoveRight,
+  kCommandMoveLeft,
+  kCommandNextSearch,
+  kCommandPrevSearch,
+  kCommandSortName,
+  kCommandSortModified,
+  kCommandSortSize,
+  kCommandSortExtension,
+  kCommandSortToggleReverse,
+  kCommandSortToggleDirectoriesFirst,
+} VimCommandType;
 
 typedef struct {
-  int action_count;
-  VimActionType action_type;
-  int motion_count;
-  VimMotionType motion_type;
-} VimAction;
+  int count; // 0 if not given
+  VimCommandType type;
+} VimCommand;
 
 // -- Directory data
 typedef enum {
@@ -104,7 +102,7 @@ typedef struct {
 typedef struct {
   DirectoryView current_directory;
   Theme theme;
-  char *vim_buf; // in-progress vim motion
+  char *vim_buf; // in-progress vim command
   VimActionState vim_state;
   char *search_buf;
   bool search_valid;
@@ -132,7 +130,7 @@ void ScreenBrightness(int);
 FileIcon LookupFileIcon(const char *, DirectoryElementType);
 
 // ----- [ events.c ]
-VimActionState ParseVimGrammar(const char *, VimAction *);
+VimActionState ParseVimGrammar(const char *, VimCommand *);
 void HandleEvents(AppState *);
 
 // ----- [ search.c ]

@@ -114,7 +114,7 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
     int sort_str_len =
         SortModeToString(sort_str, view->sort_type, view->sort_flags);
     tb_print(kContentStartX + 1, points->y2 - 1, theme->border,
-             theme->background_panel, &sort_str);
+             theme->background_panel, sort_str);
     tb_set_cell(kContentStartX + 1 + sort_str_len, points->y2 - 1, U'╟',
                 theme->border, theme->background_panel);
   }

@@ -4,95 +4,106 @@
 #include "vole.h"
 
 void TestVimGrammar() {
-  VimAction action = {0};
+  VimCommand command = {0};
   VimActionState result;
 
   // Test for empty string
-  assert(ParseVimGrammar("", &action) == kActionParseNone);
+  assert(ParseVimGrammar("", &command) == kActionParseNone);
   puts("[OK] Empty string");
 
   // Test for single motions
-  ParseVimGrammar("j", &action);
-  assert(action.motion_type == kMotionLineDown);
-  ParseVimGrammar("k", &action);
-  assert(action.motion_type == kMotionLineUp);
-  ParseVimGrammar("G", &action);
-  assert(action.motion_type == kMotionNamedLine);
+  ParseVimGrammar("j", &command);
+  assert(command.type == kCommandLineDown);
+  ParseVimGrammar("k", &command);
+  assert(command.type == kCommandLineUp);
+  ParseVimGrammar("G", &command);
+  assert(command.type == kCommandNamedLine);
   puts("[OK] Single motions");
 
   // Invalid (not in LUT)
-  result = ParseVimGrammar("x", &action);
-  assert(action.motion_type == kMotionNone);
+  result = ParseVimGrammar("x", &command);
+  assert(command.type == kCommandNone);
   assert(result == kActionParseInvalid);
   puts("[OK] Invalid motion");
 
   // Partial match
-  result = ParseVimGrammar("g", &action);
-  assert(action.motion_type == kMotionNone);
+  result = ParseVimGrammar("g", &command);
+  assert(command.type == kCommandNone);
   assert(result == kActionParsePending);
 
   // Invalid (confirm partial strncmp is the right way round)
-  result = ParseVimGrammar("ggg", &action);
-  assert(action.motion_type == kMotionNone);
+  result = ParseVimGrammar("ggg", &command);
+  assert(command.type == kCommandNone);
   assert(result == kActionParseInvalid);
   puts("[OK] Partial motion");
 
   // Valid multi-token match
-  result = ParseVimGrammar("gg", &action);
-  assert(action.motion_type == kMotionFirstLine);
+  result = ParseVimGrammar("gg", &command);
+  assert(command.type == kCommandFirstLine);
   assert(result == kActionParseComplete);
   puts("[OK] Multi-token motion");
 
   // Leading numbers are ignored
-  result = ParseVimGrammar("123gg", &action);
-  assert(action.motion_type == kMotionFirstLine);
+  result = ParseVimGrammar("123gg", &command);
+  assert(command.type == kCommandFirstLine);
   assert(result == kActionParseComplete);
   puts("[OK] Leading numbers");
 
   // Start testing counts
-  result = ParseVimGrammar("j", &action);
+  result = ParseVimGrammar("j", &command);
   assert(result == kActionParseComplete);
-  assert(action.motion_count == 0);
-  assert(action.motion_type == kMotionLineDown);
+  assert(command.count == 0);
+  assert(command.type == kCommandLineDown);
   puts("[OK] j -> complete / 0 / down");
 
-  result = ParseVimGrammar("5", &action);
+  result = ParseVimGrammar("5", &command);
   assert(result == kActionParsePending);
-  assert(action.motion_count == 5);
-  assert(action.motion_type == kMotionNone);
+  assert(command.count == 5);
+  assert(command.type == kCommandNone);
   puts("[OK] 5 -> pending / 5 / none");
 
-  result = ParseVimGrammar("5j", &action);
+  result = ParseVimGrammar("5j", &command);
   assert(result == kActionParseComplete);
-  assert(action.motion_count == 5);
-  assert(action.motion_type == kMotionLineDown);
+  assert(command.count == 5);
+  assert(command.type == kCommandLineDown);
   puts("[OK] 5j -> complete / 5 / down");
 
-  result = ParseVimGrammar("10j", &action);
+  result = ParseVimGrammar("10j", &command);
   assert(result == kActionParseComplete);
-  assert(action.motion_count == 10);
-  assert(action.motion_type == kMotionLineDown);
+  assert(command.count == 10);
+  assert(command.type == kCommandLineDown);
   puts("[OK] 10j -> complete / 10 / down");
 
-  result = ParseVimGrammar("12gg", &action);
+  result = ParseVimGrammar("12gg", &command);
   assert(result == kActionParseComplete);
-  assert(action.motion_count == 12);
-  assert(action.motion_type == kMotionFirstLine);
+  assert(command.count == 12);
+  assert(command.type == kCommandFirstLine);
   puts("[OK] 12gg -> complete / 12 / first line");
 
-  result = ParseVimGrammar("5g", &action);
+  result = ParseVimGrammar("5g", &command);
   assert(result == kActionParsePending);
-  assert(action.motion_count == 5);
-  assert(action.motion_type == kMotionNone);
+  assert(command.count == 5);
+  assert(command.type == kCommandNone);
   puts("[OK] 5g -> pending / 5 / none");
 
-  result = ParseVimGrammar("0j", &action);
+  result = ParseVimGrammar("0j", &command);
   assert(result == kActionParseInvalid);
   puts("[OK] 0j -> invalid");
 
-  result = ParseVimGrammar("5x", &action);
+  result = ParseVimGrammar("5x", &command);
   assert(result == kActionParseInvalid);
   puts("[OK] 5x -> invalid");
+
+  // Sort commands share the "s" prefix
+  result = ParseVimGrammar("s", &command);
+  assert(result == kActionParsePending);
+  assert(command.type == kCommandNone);
+  result = ParseVimGrammar("sn", &command);
+  assert(result == kActionParseComplete);
+  assert(command.type == kCommandSortName);
+  result = ParseVimGrammar("sx", &command);
+  assert(result == kActionParseInvalid);
+  puts("[OK] s -> pending, sn -> sort by name, sx -> invalid");
 }
 
 void TestFileIcons() {
