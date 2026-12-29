@@ -8,12 +8,12 @@ static const char *ExtensionOf(const char *file_name) {
   for (;;) {
     switch (file_name[ch_idx]) {
     case '.':
-      match_idx = ch_idx;
+      match_idx = ch_idx + 1;
       break;
     case '\0':
       // Reached the end of the string, return pointer to the last match
       // or the start of the string if not found
-      return &file_name[match_idx + 1];
+      return &file_name[match_idx];
     }
     ch_idx++;
   }
@@ -86,5 +86,29 @@ void SortDirectoryView(DirectoryView *view) {
       view->elements[i] = view->elements[j];
       view->elements[j] = tmp;
     }
+  }
+
+  if ((view->sort_flags & kSortFlagDirectoriesFirst)) {
+    // Split directories from files
+    DirectoryElement *directories = {0};
+    DirectoryElement *files = {0};
+    for (int i = 0; i < arrlen(view->elements); i++) {
+      if (view->elements[i].element_type == kDirectory) {
+        arrput(directories, view->elements[i]);
+      } else {
+        arrput(files, view->elements[i]);
+      }
+    }
+
+    // Overwrite the start of the view with directories, then files
+    int view_idx = 0;
+    for (int dir_i = 0; dir_i < arrlen(directories); dir_i++) {
+      view->elements[view_idx++] = directories[dir_i];
+    }
+    for (int file_i = 0; file_i < arrlen(files); file_i++) {
+      view->elements[view_idx++] = files[file_i];
+    }
+    arrfree(directories);
+    arrfree(files);
   }
 }
