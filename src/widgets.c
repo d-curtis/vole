@@ -41,6 +41,30 @@ int CountDigits(int n) {
   return count;
 }
 
+int SortModeToString(char *buf, SortType sort_type, SortFlags sort_flags) {
+  char mode_str[5] = "";
+  switch (sort_type) {
+  case kSortName:
+    strncpy(mode_str, "A..Z", 4);
+    break;
+  case kSortExtension:
+    strncpy(mode_str, ".a.z", 4);
+    break;
+  case kSortModified:
+    strncpy(mode_str, "Time", 4);
+    break;
+  case kSortSize:
+    strncpy(mode_str, "Size", 4);
+    break;
+  }
+
+  snprintf(buf, 14, "%s (%s%s)", mode_str,
+           sort_flags & kSortFlagReverse ? "↑" : " ",
+           sort_flags & kSortFlagDirectoriesFirst ? "≡" : " ");
+
+  return 9;
+}
+
 void HumanReadableSize(off_t byte_size, char *buf, size_t buf_len) {
   char units[7] = {'B', 'K', 'M', 'G', 'T', 'P', 'E'};
   int divisions = 0;
@@ -79,6 +103,19 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
         kContentStartX + 1, points->y1, kContentEndX - 1, theme->border,
         theme->background_panel, view->directory_name, kTruncateLeft);
     tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
+                theme->border, theme->background_panel);
+  }
+
+  // Sort mode over bottom border
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentStartX, points->y2 - 1, U'╢', theme->border,
+                theme->background_panel);
+    char sort_str[16];
+    int sort_str_len =
+        SortModeToString(sort_str, view->sort_type, view->sort_flags);
+    tb_print(kContentStartX + 1, points->y2 - 1, theme->border,
+             theme->background_panel, &sort_str);
+    tb_set_cell(kContentStartX + 1 + sort_str_len, points->y2 - 1, U'╟',
                 theme->border, theme->background_panel);
   }
 

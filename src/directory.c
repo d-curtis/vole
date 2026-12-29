@@ -41,6 +41,8 @@ int ParseDirectory(DirectoryView *view, const char *path) {
   view->selected_index = 0;
   view->elements = elements;
   view->search_matches = NULL;
+  view->sort_type = kSortName;
+  view->sort_flags = kSortFlagDirectoriesFirst;
 
   return 0;
 }

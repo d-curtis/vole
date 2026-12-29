@@ -62,6 +62,18 @@ typedef struct {
 
 // -- Directory data
 typedef enum {
+  kSortName,
+  kSortModified,
+  kSortSize,
+  kSortExtension,
+} SortType;
+
+typedef enum {
+  kSortFlagDirectoriesFirst = 1 << 0,
+  kSortFlagReverse = 1 << 1,
+} SortFlags;
+
+typedef enum {
   kFile,
   kDirectory,
 } DirectoryElementType;
@@ -77,6 +89,8 @@ typedef struct {
   int selected_index;
   DirectoryElement *elements;
   int *search_matches;
+  SortType sort_type;
+  SortFlags sort_flags;
 } DirectoryView;
 
 // -- Icons

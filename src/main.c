@@ -51,13 +51,15 @@ int main(int argc, char *argv[]) {
   ActiveMode active_mode = kModeNormal;
   bool search_valid = true;
 
-  AppState state = {.current_directory = view,
-                    .theme = theme,
-                    .vim_buf = vim_buf,
-                    .vim_state = vim_state,
-                    .search_buf = search_buf,
-                    .search_valid = search_valid,
-                    .active_mode = active_mode};
+  AppState state = {
+      .current_directory = view,
+      .theme = theme,
+      .vim_buf = vim_buf,
+      .vim_state = vim_state,
+      .search_buf = search_buf,
+      .search_valid = search_valid,
+      .active_mode = active_mode,
+  };
 
   while (1) {
     DrawTui(&state);
