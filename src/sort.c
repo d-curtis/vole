@@ -3,18 +3,19 @@
 // ===== ===== ===== ===== [Helpers]
 
 static const char *ExtensionOf(const char *file_name) {
+  int match_idx = 0;
   int ch_idx = 0;
   for (;;) {
     switch (file_name[ch_idx]) {
     case '.':
-      return &file_name[ch_idx + 1];
+      match_idx = ch_idx;
+      break;
     case '\0':
-      // Reached the end of the string without encountering a '.'
-      // Fall back to the full name
-      return file_name;
-    default:
-      ch_idx++;
+      // Reached the end of the string, return pointer to the last match
+      // or the start of the string if not found
+      return &file_name[match_idx + 1];
     }
+    ch_idx++;
   }
 }
 
