@@ -1,14 +1,42 @@
 #include "vole.h"
 
+// ===== ===== ===== ===== [Helpers]
+
+static const char *ExtensionOf(const char *file_name) {
+  int ch_idx = 0;
+  for (;;) {
+    switch (file_name[ch_idx]) {
+    case '.':
+      return &file_name[ch_idx + 1];
+    case '\0':
+      // Reached the end of the string without encountering a '.'
+      // Fall back to the full name
+      return file_name;
+    default:
+      ch_idx++;
+    }
+  }
+}
+
+// ===== ===== ===== ===== [Sort Functions]
+
 static int SortAlphabetical(const void *a, const void *b) {
   const DirectoryElement *e1 = a;
   const DirectoryElement *e2 = b;
   return strcmp(e1->element_name, e2->element_name);
 }
 
-static int SortExtension(const void *a, const void *b) { return 0; }
+static int SortExtension(const void *a, const void *b) {
+  const DirectoryElement *e1 = a;
+  const DirectoryElement *e2 = b;
+  return strcmp(ExtensionOf(e1->element_name), ExtensionOf(e2->element_name));
+}
+
 static int SortModified(const void *a, const void *b) { return 0; }
+
 static int SortSize(const void *a, const void *b) { return 0; }
+
+// ===== ===== ===== ===== [Entry Point]
 
 void SortDirectoryView(DirectoryView *view) {
   void *compare_func = 0;
