@@ -66,6 +66,7 @@ static VimActionState LookupMotionBinding(const char *motion_str,
 void ApplyVimMoveAction(AppState *state, const VimAction *action) {
   int count;
   int target_index;
+  int tmp; // Store temporary values like for repeated actions (3n, etc)
   const int last_valid_idx = arrlen(state->current_directory.elements) - 1;
   switch (action->motion_type) {
   case kMotionLineDown:
@@ -95,18 +96,26 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
                         .element_name);
     break;
   case kMotionNextSearch:
-    target_index = FindNextIndex(state->current_directory.search_matches,
-                                 state->current_directory.selected_index);
-    if (target_index >= 0) {
-      state->current_directory.selected_index = target_index;
+    count = (action->motion_count == 0) ? 1 : action->motion_count;
+    tmp = state->current_directory.selected_index;
+    while (count > 0) {
+      tmp = FindNextIndex(state->current_directory.search_matches, tmp);
+      count--;
+    }
+    if (tmp >= 0) {
+      state->current_directory.selected_index = tmp;
     }
     target_index = -1; // Clear so we don't immediately move again
     break;
   case kMotionPrevSearch:
-    target_index = FindPrevIndex(state->current_directory.search_matches,
-                                 state->current_directory.selected_index);
-    if (target_index >= 0) {
-      state->current_directory.selected_index = target_index;
+    count = (action->motion_count == 0) ? 1 : action->motion_count;
+    tmp = state->current_directory.selected_index;
+    while (count > 0) {
+      tmp = FindPrevIndex(state->current_directory.search_matches, tmp);
+      count--;
+    }
+    if (tmp >= 0) {
+      state->current_directory.selected_index = tmp;
     }
     target_index = -1; // Clear so we don't immediately move again
     break;
