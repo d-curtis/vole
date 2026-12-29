@@ -107,9 +107,6 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
           FindNextIndex(state->current_directory.search_matches, target_index);
       count--;
     }
-    if (target_index >= 0) {
-      state->current_directory.selected_index = target_index;
-    }
     break;
 
   case kMotionPrevSearch:
@@ -118,9 +115,6 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
       target_index =
           FindPrevIndex(state->current_directory.search_matches, target_index);
       count--;
-    }
-    if (target_index >= 0) {
-      state->current_directory.selected_index = target_index;
     }
     break;
 
@@ -220,6 +214,8 @@ static void HandleKeyNormal(AppState *state, struct tb_event *event) {
       // Reset vim motion
       state->vim_buf[0] = '\0';
       state->active_mode = kModeNormal;
+      // Reset search
+      arrfree(state->current_directory.search_matches);
       break;
     }
     break;
@@ -274,6 +270,12 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   case TB_KEY_ENTER: {
     int next_index = FindNextIndex(state->current_directory.search_matches,
                                    state->current_directory.selected_index);
+    if (!state->search_valid) {
+      // Clear highlights
+      arrfree(state->current_directory.search_matches);
+      // Don't jump
+      next_index = -1;
+    }
     if (next_index >= 0) {
       state->current_directory.selected_index = next_index;
     }
@@ -292,6 +294,7 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   // Process any changes to the search buffer
   if (state->search_buf[0] == '\0') {
     arrfree(state->current_directory.search_matches);
+    state->search_valid = true;
     return;
   }
 
@@ -299,8 +302,9 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   int *re_matches = FindElementsByName(&state->current_directory,
                                        state->search_buf, &re_err, 0);
   if (re_err != 0) {
-    // TODO: Set some flag somewhere to show expr is invalid?
+    state->search_valid = false;
   } else {
+    state->search_valid = true;
     arrfree(state->current_directory.search_matches);
     state->current_directory.search_matches = re_matches;
   }

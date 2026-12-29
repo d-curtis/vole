@@ -92,13 +92,33 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
        line_i++) {
     const bool kSelected = line_i == view->selected_index;
 
+    // Figure out colours for line numbers & element names
+    bool is_match = false;
+    for (int match_i = 0; match_i < arrlen(view->search_matches); match_i++) {
+      if (line_i == view->search_matches[match_i]) {
+        is_match = true;
+        break;
+      }
+    }
+
+    uint32_t elem_fg = (kSelected)  ? theme->text_on_accent
+                       : (is_match) ? theme->match_text
+                                    : theme->text;
+    uint32_t lineno_fg = (kSelected)  ? theme->accent
+                         : (is_match) ? theme->match_background
+                                      : theme->text_muted;
+    uint32_t elem_bg =
+        (kSelected)
+            ? ((is_match) ? theme->match_background_current : theme->accent)
+        : (is_match) ? theme->match_background
+                     : theme->background_panel;
+
     // Draw line counter
     const size_t kIndexStrLength = CountDigits(arrlen(view->elements)) + 1;
     char index_string[kIndexStrLength];
     snprintf(index_string, kIndexStrLength, "%d", line_i + 1);
     widget_print_str(kContentStartX, kContentStartY + line_i - window_start_idx,
-                     kContentStartX + kIndexStrLength,
-                     kSelected ? theme->accent : theme->text_muted,
+                     kContentStartX + kIndexStrLength, lineno_fg,
                      theme->background_panel, index_string);
 
     // Right-justified size on disk
@@ -117,21 +137,6 @@ void WidgetDirectoryPane(struct widget_points *points, DirectoryView *view,
                 theme->icon_colors[icon.color], theme->background_panel);
 
     // Draw element name
-    bool is_match = false;
-    for (int match_i = 0; match_i < arrlen(view->search_matches); match_i++) {
-      if (line_i == view->search_matches[match_i]) {
-        is_match = true;
-        break;
-      }
-    }
-    uint32_t elem_fg = (kSelected)  ? theme->text_on_accent
-                       : (is_match) ? theme->match_text
-                                    : theme->text;
-    uint32_t elem_bg =
-        (kSelected)
-            ? ((is_match) ? theme->match_background_current : theme->accent)
-        : (is_match) ? theme->match_background
-                     : theme->background_panel;
 
     PrintTruncated(kContentStartX + kIndexStrLength + 3,
                    kContentStartY + line_i - window_start_idx, kContentEndX - 8,
@@ -184,7 +189,8 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
 }
 
 void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
-                      const char *search_buf, ActiveMode mode, Theme *theme) {
+                      const char *search_buf, ActiveMode mode,
+                      bool search_valid, Theme *theme) {
   // Draw status line background
   for (int x = 0; x < tb_width(); x++) {
     tb_set_cell(x, tb_height() - 1, ' ', theme->status_text,
@@ -201,8 +207,9 @@ void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
   case kModeSearching:
     tb_set_cell(0, tb_height() - 1, '/', theme->status_text,
                 theme->status_background);
-    tb_print(1, tb_height() - 1, theme->status_text, theme->status_background,
-             search_buf);
+    tb_print(1, tb_height() - 1,
+             (search_valid) ? theme->status_text : theme->error,
+             theme->status_background, search_buf);
     break;
   }
 }

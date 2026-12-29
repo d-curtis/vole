@@ -93,6 +93,7 @@ typedef struct {
   char *vim_buf; // in-progress vim motion
   VimActionState vim_state;
   char *search_buf;
+  bool search_valid;
   ActiveMode active_mode;
 } AppState;
 
@@ -109,7 +110,7 @@ void HumanReadableSize(off_t, char *, size_t);
 void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetStatusLine(const char *, VimActionState, const char *, ActiveMode,
-                      Theme *);
+                      bool, Theme *);
 
 // ----- [ nerdfont.c ]
 FileIcon LookupFileIcon(const char *, DirectoryElementType);
