@@ -89,6 +89,7 @@ typedef struct {
   int *search_matches;
   SortType sort_type;
   SortFlags sort_flags;
+  bool sort_changed;
 } DirectoryView;
 
 // -- Icons
@@ -137,5 +138,8 @@ void HandleEvents(AppState *);
 int *FindElementsByName(DirectoryView *, const char *, int *, int);
 int FindNextIndex(int *, int);
 int FindPrevIndex(int *, int);
+
+// ----- [ sort.c ]
+void SortDirectoryView(DirectoryView *);
 
 #endif

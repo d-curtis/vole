@@ -118,31 +118,41 @@ void ApplyVimCommand(AppState *state, const VimCommand *command) {
     break;
 
   case kCommandSortName:
+    state->current_directory.sort_changed =
+        state->current_directory.sort_type != kSortName;
     state->current_directory.sort_type = kSortName;
     target_index = state->current_directory.selected_index; // No change
     break;
 
   case kCommandSortModified:
+    state->current_directory.sort_changed =
+        state->current_directory.sort_type != kSortModified;
     state->current_directory.sort_type = kSortModified;
     target_index = state->current_directory.selected_index; // No change
     break;
 
   case kCommandSortSize:
+    state->current_directory.sort_changed =
+        state->current_directory.sort_type != kSortSize;
     state->current_directory.sort_type = kSortSize;
     target_index = state->current_directory.selected_index; // No change
     break;
 
   case kCommandSortExtension:
+    state->current_directory.sort_changed =
+        state->current_directory.sort_type != kSortExtension;
     state->current_directory.sort_type = kSortExtension;
     target_index = state->current_directory.selected_index; // No change
     break;
 
   case kCommandSortToggleReverse:
+    state->current_directory.sort_changed = true;
     state->current_directory.sort_flags ^= kSortFlagReverse;
     target_index = state->current_directory.selected_index; // No change
     break;
 
   case kCommandSortToggleDirectoriesFirst:
+    state->current_directory.sort_changed = true;
     state->current_directory.sort_flags ^= kSortFlagDirectoriesFirst;
     target_index = state->current_directory.selected_index; // No change
     break;
@@ -155,6 +165,13 @@ void ApplyVimCommand(AppState *state, const VimCommand *command) {
   if (target_index != -1) {
     state->current_directory.selected_index =
         MAX(0, MIN(target_index, last_valid_idx));
+  }
+
+  if (state->current_directory.sort_changed) {
+    // Apply new sort
+    SortDirectoryView(&state->current_directory);
+
+    state->current_directory.sort_changed = false;
   }
 }
 
