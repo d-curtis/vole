@@ -194,7 +194,7 @@ void WidgetHelpPane(struct widget_points *points, Theme *theme) {
   const int kContentStartY = points->y1 + 1;
   const int kContentHeight = points->y2 - points->y1 - 2;
 
-  border_redraw(points, theme->text, theme->background_popup);
+  border_redraw(points, theme->border, theme->background_popup);
 
   // Fill the background
   for (int y = kContentStartY; y < kContentStartY + kContentHeight; y++) {
@@ -205,16 +205,27 @@ void WidgetHelpPane(struct widget_points *points, Theme *theme) {
 
   // Title over border, if there's room for at least "╢…╟"
   if (kContentEndX - kContentStartX >= 3) {
-    tb_set_cell(kContentStartX, points->y1, U'╢', theme->text,
+    tb_set_cell(kContentStartX, points->y1, U'╢', theme->border,
                 theme->background_popup);
     int path_width = PrintTruncated(
-        kContentStartX + 1, points->y1, kContentEndX - 1, theme->accent,
+        kContentStartX + 1, points->y1, kContentEndX - 1, theme->border,
         theme->background_popup, "Help", kTruncateRight);
-    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟', theme->text,
-                theme->background_popup);
+    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟',
+                theme->border, theme->background_popup);
   }
 
-  tb_print(kContentStartX + 1, kContentStartY + 2, theme->text,
+  // "? or <ESC> to close"
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentEndX - 21, points->y2 - 1, U'╢', theme->border,
+                theme->background_popup);
+    int path_width = PrintTruncated(
+        kContentEndX - 20, points->y2 - 1, kContentEndX - 1, theme->border,
+        theme->background_popup, "? or <ESC> to close", kTruncateRight);
+    tb_set_cell(kContentEndX - 20 + path_width, points->y2 - 1, U'╟',
+                theme->border, theme->background_popup);
+  }
+
+  tb_print(kContentStartX, kContentStartY + 1, theme->text,
            theme->background_popup, "?: You are here!");
 }
 
@@ -244,5 +255,26 @@ void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
   case kModeHelp:
     // Dunno what we want here yet?
     break;
+  }
+}
+
+static uint32_t Darken(uint32_t src, int percent) {
+  uint32_t r = (src >> 16) & 0xff;
+  uint32_t g = (src >> 8) & 0xff;
+  uint32_t b = src & 0xff;
+  r = r * percent / 100;
+  g = g * percent / 100;
+  b = b * percent / 100;
+  return (r << 16) | (g << 8) | b;
+}
+
+void ScreenBrightness(int percent) {
+  struct tb_cell *working_cell;
+  for (int y = 0; y < tb_height(); y++) {
+    for (int x = 0; x < tb_width(); x++) {
+      tb_get_cell(x, y, 1, &working_cell);
+      tb_set_cell(x, y, working_cell->ch, Darken(working_cell->fg, percent),
+                  Darken(working_cell->bg, percent));
+    }
   }
 }

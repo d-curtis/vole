@@ -17,6 +17,7 @@ void DrawTui(AppState *state) {
   WidgetReaderPane(&kReaderPoints, &state->current_directory, &state->theme);
 
   if (state->active_mode == kModeHelp) {
+    ScreenBrightness(75);
     struct widget_points kHelpPoints = {2, tb_width() - 2, 2, tb_height() - 3};
     WidgetHelpPane(&kHelpPoints, &state->theme);
   }

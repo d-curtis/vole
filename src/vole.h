@@ -112,6 +112,7 @@ void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetStatusLine(const char *, VimActionState, const char *, ActiveMode,
                       bool, Theme *);
 void WidgetHelpPane(struct widget_points *, Theme *);
+void ScreenBrightness(int);
 
 // ----- [ nerdfont.c ]
 FileIcon LookupFileIcon(const char *, DirectoryElementType);

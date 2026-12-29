@@ -319,12 +319,14 @@ static void HandleKeyHelp(AppState *state, struct tb_event *event) {
   case TB_KEY_ESC:
     state->active_mode = kModeNormal;
     break;
-  case '0':
+  case 0:
     switch (event->ch) {
+    case '?':
+      state->active_mode = kModeNormal;
+      break;
     case 'q':
-      tb_shutdown();
-      FreeDirectory(&state->current_directory);
-      exit(0);
+      state->active_mode = kModeNormal;
+      break;
     }
   }
 }
