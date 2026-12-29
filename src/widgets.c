@@ -188,6 +188,36 @@ void WidgetReaderPane(struct widget_points *points, DirectoryView *view,
                    theme->text, theme->background_panel, grp->gr_name);
 }
 
+void WidgetHelpPane(struct widget_points *points, Theme *theme) {
+  const int kContentStartX = points->x1 + 1;
+  const int kContentEndX = points->x2 - 1; // exclusive
+  const int kContentStartY = points->y1 + 1;
+  const int kContentHeight = points->y2 - points->y1 - 2;
+
+  border_redraw(points, theme->text, theme->background_popup);
+
+  // Fill the background
+  for (int y = kContentStartY; y < kContentStartY + kContentHeight; y++) {
+    for (int x = kContentStartX; x < kContentEndX; x++) {
+      tb_set_cell(x, y, ' ', theme->background_popup, theme->background_popup);
+    }
+  }
+
+  // Title over border, if there's room for at least "╢…╟"
+  if (kContentEndX - kContentStartX >= 3) {
+    tb_set_cell(kContentStartX, points->y1, U'╢', theme->text,
+                theme->background_popup);
+    int path_width = PrintTruncated(
+        kContentStartX + 1, points->y1, kContentEndX - 1, theme->accent,
+        theme->background_popup, "Help", kTruncateRight);
+    tb_set_cell(kContentStartX + 1 + path_width, points->y1, U'╟', theme->text,
+                theme->background_popup);
+  }
+
+  tb_print(kContentStartX + 1, kContentStartY + 2, theme->text,
+           theme->background_popup, "?: You are here!");
+}
+
 void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
                       const char *search_buf, ActiveMode mode,
                       bool search_valid, Theme *theme) {
@@ -210,6 +240,9 @@ void WidgetStatusLine(const char *vim_buf, VimActionState vim_state,
     tb_print(1, tb_height() - 1,
              (search_valid) ? theme->status_text : theme->error,
              theme->status_background, search_buf);
+    break;
+  case kModeHelp:
+    // Dunno what we want here yet?
     break;
   }
 }

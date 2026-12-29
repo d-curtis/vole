@@ -28,7 +28,7 @@
 typedef enum { kTruncateLeft, kTruncateRight } TruncateSide;
 
 // -- Vim Actions
-typedef enum { kModeNormal, kModeSearching } ActiveMode;
+typedef enum { kModeNormal, kModeSearching, kModeHelp } ActiveMode;
 typedef enum {
   kActionParseNone,
   kActionParsePending,
@@ -111,6 +111,7 @@ void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
 void WidgetStatusLine(const char *, VimActionState, const char *, ActiveMode,
                       bool, Theme *);
+void WidgetHelpPane(struct widget_points *, Theme *);
 
 // ----- [ nerdfont.c ]
 FileIcon LookupFileIcon(const char *, DirectoryElementType);

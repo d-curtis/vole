@@ -195,6 +195,10 @@ static void HandleKeyNormal(AppState *state, struct tb_event *event) {
     arrfree(state->current_directory.search_matches);
     break;
 
+  case '?':
+    state->active_mode = kModeHelp;
+    break;
+
   case 0:
     // No event.ch, it's a special key
     switch (event->key) {
@@ -310,6 +314,21 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
   }
 }
 
+static void HandleKeyHelp(AppState *state, struct tb_event *event) {
+  switch (event->key) {
+  case TB_KEY_ESC:
+    state->active_mode = kModeNormal;
+    break;
+  case '0':
+    switch (event->ch) {
+    case 'q':
+      tb_shutdown();
+      FreeDirectory(&state->current_directory);
+      exit(0);
+    }
+  }
+}
+
 // Poll for events and process them, updating AppState accordingly.
 // Args:
 //  AppState *state:  Pointer to the AppState to update.
@@ -323,6 +342,10 @@ void HandleEvents(AppState *state) {
       break;
     case kModeSearching:
       HandleKeySearching(state, &event);
+      break;
+    case kModeHelp:
+      HandleKeyHelp(state, &event);
+      break;
     }
   }
 }
