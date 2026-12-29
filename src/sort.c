@@ -23,31 +23,42 @@ static const char *ExtensionOf(const char *file_name) {
 static int SortAlphabetical(const void *a, const void *b) {
   const DirectoryElement *e1 = a;
   const DirectoryElement *e2 = b;
-  return strcmp(e1->element_name, e2->element_name);
+  return strcasecmp(e1->element_name, e2->element_name);
 }
 
 static int SortExtension(const void *a, const void *b) {
   const DirectoryElement *e1 = a;
   const DirectoryElement *e2 = b;
-  return strcmp(ExtensionOf(e1->element_name), ExtensionOf(e2->element_name));
+  int diff =
+      strcmp(ExtensionOf(e1->element_name), ExtensionOf(e2->element_name));
+  if (diff == 0) {
+    diff = SortAlphabetical(e1, e2);
+  }
+  return diff;
 }
 
 static int SortModified(const void *a, const void *b) {
   const DirectoryElement *e1 = a;
   const DirectoryElement *e2 = b;
+  if (e1->element_stat.st_mtime == e2->element_stat.st_mtime) {
+    return SortAlphabetical(e1, e2);
+  }
   return (e1->element_stat.st_mtime < e2->element_stat.st_mtime) ? 1 : -1;
 }
 
 static int SortSize(const void *a, const void *b) {
   const DirectoryElement *e1 = a;
   const DirectoryElement *e2 = b;
+  if (e1->element_stat.st_size == e2->element_stat.st_size) {
+    return SortAlphabetical(e1, e2);
+  }
   return (e1->element_stat.st_size < e2->element_stat.st_size) ? 1 : -1;
 }
 
 // ===== ===== ===== ===== [Entry Point]
 
 void SortDirectoryView(DirectoryView *view) {
-  void *compare_func = 0;
+  int (*compare_func)(const void *, const void *) = NULL;
   int n = arrlen(view->elements);
 
   switch (view->sort_type) {
@@ -67,6 +78,7 @@ void SortDirectoryView(DirectoryView *view) {
 
   qsort(view->elements, n, sizeof(DirectoryElement), compare_func);
 
+  // -- FLAGS
   if (view->sort_flags & kSortFlagReverse) {
     for (int i = 0, j = n - 1; i < j; i++, j--) {
       DirectoryElement tmp = view->elements[i];
