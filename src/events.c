@@ -64,30 +64,34 @@ static VimActionState LookupMotionBinding(const char *motion_str,
 }
 
 void ApplyVimMoveAction(AppState *state, const VimAction *action) {
-  int count;
+  int count = (action->motion_count == 0) ? 1 : action->motion_count;
   int target_index;
-  int tmp; // Store temporary values like for repeated actions (3n, etc)
+
   const int last_valid_idx = arrlen(state->current_directory.elements) - 1;
   switch (action->motion_type) {
+
   case kMotionLineDown:
-    count = (action->motion_count == 0) ? 1 : action->motion_count;
     target_index = state->current_directory.selected_index + count;
     break;
+
   case kMotionLineUp:
-    count = (action->motion_count == 0) ? 1 : action->motion_count;
     target_index = state->current_directory.selected_index - count;
     break;
+
   case kMotionFirstLine:
     target_index = 0;
     break;
+
   case kMotionNamedLine:
     target_index =
         (action->motion_count == 0) ? last_valid_idx : action->motion_count - 1;
     break;
+
   case kMotionMoveLeft:
     target_index = -1;
     ChangeDirectory(&state->current_directory, "..");
     break;
+
   case kMotionMoveRight:
     target_index = -1;
     ChangeDirectory(&state->current_directory,
@@ -95,30 +99,31 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
                         .elements[state->current_directory.selected_index]
                         .element_name);
     break;
+
   case kMotionNextSearch:
-    count = (action->motion_count == 0) ? 1 : action->motion_count;
-    tmp = state->current_directory.selected_index;
+    target_index = state->current_directory.selected_index;
     while (count > 0) {
-      tmp = FindNextIndex(state->current_directory.search_matches, tmp);
+      target_index =
+          FindNextIndex(state->current_directory.search_matches, target_index);
       count--;
     }
-    if (tmp >= 0) {
-      state->current_directory.selected_index = tmp;
+    if (target_index >= 0) {
+      state->current_directory.selected_index = target_index;
     }
-    target_index = -1; // Clear so we don't immediately move again
     break;
+
   case kMotionPrevSearch:
-    count = (action->motion_count == 0) ? 1 : action->motion_count;
-    tmp = state->current_directory.selected_index;
+    target_index = state->current_directory.selected_index;
     while (count > 0) {
-      tmp = FindPrevIndex(state->current_directory.search_matches, tmp);
+      target_index =
+          FindPrevIndex(state->current_directory.search_matches, target_index);
       count--;
     }
-    if (tmp >= 0) {
-      state->current_directory.selected_index = tmp;
+    if (target_index >= 0) {
+      state->current_directory.selected_index = target_index;
     }
-    target_index = -1; // Clear so we don't immediately move again
     break;
+
   case kMotionNone:
     target_index = state->current_directory.selected_index; // No change
     break;
@@ -183,27 +188,34 @@ VimActionState ParseVimGrammar(const char *vim_buf, VimAction *action) {
 static void HandleKeyNormal(AppState *state, struct tb_event *event) {
   size_t vim_buf_len = strlen(state->vim_buf);
   switch (event->ch) {
+
   case 'q':
     tb_shutdown();
     FreeDirectory(&state->current_directory);
     exit(0);
+
   case '/':
     state->vim_buf[0] = '\0';
     state->search_buf[0] = '\0';
     state->active_mode = kModeSearching;
+    arrfree(state->current_directory.search_matches);
     break;
+
   case 0:
     // No event.ch, it's a special key
     switch (event->key) {
+
     case TB_KEY_CTRL_D:
       state->current_directory.selected_index =
           MIN(state->current_directory.selected_index + 10,
               arrlen(state->current_directory.elements) - 1);
       break;
+
     case TB_KEY_CTRL_U:
       state->current_directory.selected_index =
           MAX(state->current_directory.selected_index - 10, 0);
       break;
+
     case TB_KEY_ESC:
       // Reset vim motion
       state->vim_buf[0] = '\0';
@@ -211,6 +223,7 @@ static void HandleKeyNormal(AppState *state, struct tb_event *event) {
       break;
     }
     break;
+
   default:
     if (vim_buf_len < VIM_BUF_LEN - 1) {
       state->vim_buf[vim_buf_len] = event->ch;
