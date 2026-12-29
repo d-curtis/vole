@@ -50,3 +50,24 @@ int FindNextIndex(int *search_matches, int current_index) {
 
   return search_matches[0];
 }
+
+// Find the previous match before the current row, wrapping round to the last
+// Args:
+//  int *search_matches:  stb_ds array of matching indexes, in ascending order
+//  int current_index:    The row to search from (not included)
+// Returns:
+//  Index of the next matching element, or -1 if there are no matches
+//
+int FindPrevIndex(int *search_matches, int current_index) {
+  if (arrlen(search_matches) == 0) {
+    return -1;
+  }
+
+  for (int i = arrlen(search_matches) - 1; i >= 0; i--) {
+    if (search_matches[i] < current_index) {
+      return search_matches[i];
+    }
+  }
+
+  return search_matches[arrlen(search_matches) - 1];
+}

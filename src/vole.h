@@ -49,6 +49,8 @@ typedef enum {
   kMotionNamedLine,
   kMotionMoveRight,
   kMotionMoveLeft,
+  kMotionNextSearch,
+  kMotionPrevSearch,
 } VimMotionType;
 
 typedef struct {
@@ -119,5 +121,6 @@ void HandleEvents(AppState *);
 // ----- [ search.c ]
 int *FindElementsByName(DirectoryView *, const char *, int *, int);
 int FindNextIndex(int *, int);
+int FindPrevIndex(int *, int);
 
 #endif

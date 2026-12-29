@@ -19,7 +19,7 @@ typedef struct {
 static const VimMotionBinding kMotionBindings[] = {
     {"j", kMotionLineDown},   {"k", kMotionLineUp},    {"G", kMotionNamedLine},
     {"gg", kMotionFirstLine}, {"l", kMotionMoveRight}, {"h", kMotionMoveLeft},
-};
+    {"n", kMotionNextSearch}, {"N", kMotionPrevSearch}};
 
 static const size_t kMotionBindingCount =
     sizeof kMotionBindings / sizeof kMotionBindings[0];
@@ -93,6 +93,22 @@ void ApplyVimMoveAction(AppState *state, const VimAction *action) {
                     state->current_directory
                         .elements[state->current_directory.selected_index]
                         .element_name);
+    break;
+  case kMotionNextSearch:
+    target_index = FindNextIndex(state->current_directory.search_matches,
+                                 state->current_directory.selected_index);
+    if (target_index >= 0) {
+      state->current_directory.selected_index = target_index;
+    }
+    target_index = -1; // Clear so we don't immediately move again
+    break;
+  case kMotionPrevSearch:
+    target_index = FindPrevIndex(state->current_directory.search_matches,
+                                 state->current_directory.selected_index);
+    if (target_index >= 0) {
+      state->current_directory.selected_index = target_index;
+    }
+    target_index = -1; // Clear so we don't immediately move again
     break;
   case kMotionNone:
     target_index = state->current_directory.selected_index; // No change
@@ -239,6 +255,8 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
     if (next_index >= 0) {
       state->current_directory.selected_index = next_index;
     }
+    // Return to normal mode, then use n/N to cycle.
+    state->active_mode = kModeNormal;
     break;
   }
   case 0:
