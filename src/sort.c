@@ -38,7 +38,11 @@ static int SortModified(const void *a, const void *b) {
   return (e1->element_stat.st_mtime < e2->element_stat.st_mtime) ? 1 : -1;
 }
 
-static int SortSize(const void *a, const void *b) { return 0; }
+static int SortSize(const void *a, const void *b) {
+  const DirectoryElement *e1 = a;
+  const DirectoryElement *e2 = b;
+  return (e1->element_stat.st_size < e2->element_stat.st_size) ? 1 : -1;
+}
 
 // ===== ===== ===== ===== [Entry Point]
 
