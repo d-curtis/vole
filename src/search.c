@@ -10,9 +10,10 @@
 // Returns:
 //  Pointer to a stb_ds array containing indexes of any matching elements
 //
-int* FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, int re_flags) {
+SearchMatch*
+FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, int re_flags) {
   regex_t re;
-  int* matched_elements = NULL;
+  SearchMatch* matched_elements = NULL;
 
   *re_err = regcomp(&re, re_str, REG_EXTENDED | REG_NOSUB | re_flags);
   if (*re_err != 0) {
@@ -21,7 +22,8 @@ int* FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, in
 
   for (int i = 0; i < arrlen(view->elements); i++) {
     if (regexec(&re, view->elements[i].element_name, 0, NULL, 0) == 0) {
-      arrput(matched_elements, i);
+      SearchMatch m = {i, 0, 0};
+      arrput(matched_elements, m);
     }
   }
   regfree(&re);
@@ -36,18 +38,18 @@ int* FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, in
 // Returns:
 //  Index of the next matching element, or -1 if there are no matches
 //
-int FindNextIndex(int* search_matches, int current_index) {
+int FindNextIndex(SearchMatch* search_matches, int current_row) {
   if (arrlen(search_matches) == 0) {
     return -1;
   }
 
   for (int i = 0; i < arrlen(search_matches); i++) {
-    if (search_matches[i] > current_index) {
-      return search_matches[i];
+    if (search_matches[i].row > current_row) {
+      return search_matches[i].row;
     }
   }
 
-  return search_matches[0];
+  return search_matches[0].row;
 }
 
 // Find the previous match before the current row, wrapping round to the last
@@ -57,16 +59,16 @@ int FindNextIndex(int* search_matches, int current_index) {
 // Returns:
 //  Index of the next matching element, or -1 if there are no matches
 //
-int FindPrevIndex(int* search_matches, int current_index) {
+int FindPrevIndex(SearchMatch* search_matches, int current_row) {
   if (arrlen(search_matches) == 0) {
     return -1;
   }
 
   for (int i = arrlen(search_matches) - 1; i >= 0; i--) {
-    if (search_matches[i] < current_index) {
-      return search_matches[i];
+    if (search_matches[i].row < current_row) {
+      return search_matches[i].row;
     }
   }
 
-  return search_matches[arrlen(search_matches) - 1];
+  return search_matches[arrlen(search_matches) - 1].row;
 }

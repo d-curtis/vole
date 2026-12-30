@@ -1,5 +1,7 @@
 #include "vole.h"
 
+// ------------------------------------------------------------------------------------------------
+
 typedef struct {
   const char* key_code;
   VimCommandType command_type;
@@ -23,6 +25,8 @@ static const VimCommandBinding kCommandBindings[] = {
 };
 
 static const size_t kCommandBindingCount = sizeof kCommandBindings / sizeof kCommandBindings[0];
+
+// ------------------------------------------------------------------------------------------------
 
 // Crawl through a command attempting to match it to a `VimCommandType` through
 // the `VimCommandBinding` table. Args:
@@ -61,23 +65,28 @@ static VimActionState LookupCommandBinding(const char* command_str, VimCommandTy
   return kActionParseInvalid;
 }
 
+// ------------------------------------------------------------------------------------------------
+
 void ApplySearch(AppState* state) {
   if (state->search_buf[0] == '\0') {
-    arrfree(state->current_directory.search_matches);
+    arrfree(state->current_directory.nav.search_matches);
     state->search_valid = true;
     return;
   }
 
   int re_err = 0;
-  int* re_matches = FindElementsByName(&state->current_directory, state->search_buf, &re_err, 0);
+  SearchMatch* re_matches =
+      FindElementsByName(&state->current_directory, state->search_buf, &re_err, 0);
   if (re_err != 0) {
     state->search_valid = false;
   } else {
     state->search_valid = true;
-    arrfree(state->current_directory.search_matches);
-    state->current_directory.search_matches = re_matches;
+    arrfree(state->current_directory.nav.search_matches);
+    state->current_directory.nav.search_matches = re_matches;
   }
 }
+
+// ------------------------------------------------------------------------------------------------
 
 void ApplyVimCommand(AppState* state, const VimCommand* command) {
   int count = (command->count == 0) ? 1 : command->count;
@@ -86,11 +95,11 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
   const int last_valid_idx = arrlen(state->current_directory.elements) - 1;
   switch (command->type) {
     case kCommandLineDown:
-      target_index = state->current_directory.selected_index + count;
+      target_index = state->current_directory.nav.cursor_row + count;
       break;
 
     case kCommandLineUp:
-      target_index = state->current_directory.selected_index - count;
+      target_index = state->current_directory.nav.cursor_row - count;
       break;
 
     case kCommandFirstLine:
@@ -110,22 +119,22 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
       target_index = -1;
       ChangeDirectory(
           &state->current_directory,
-          state->current_directory.elements[state->current_directory.selected_index].element_name
+          state->current_directory.elements[state->current_directory.nav.cursor_row].element_name
       );
       break;
 
     case kCommandNextSearch:
-      target_index = state->current_directory.selected_index;
+      target_index = state->current_directory.nav.cursor_row;
       while (count > 0) {
-        target_index = FindNextIndex(state->current_directory.search_matches, target_index);
+        target_index = FindNextIndex(state->current_directory.nav.search_matches, target_index);
         count--;
       }
       break;
 
     case kCommandPrevSearch:
-      target_index = state->current_directory.selected_index;
+      target_index = state->current_directory.nav.cursor_row;
       while (count > 0) {
-        target_index = FindPrevIndex(state->current_directory.search_matches, target_index);
+        target_index = FindPrevIndex(state->current_directory.nav.search_matches, target_index);
         count--;
       }
       break;
@@ -133,64 +142,64 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
     case kCommandSortName:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortName;
       state->current_directory.sort_type = kSortName;
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortModified:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortModified;
       state->current_directory.sort_type = kSortModified;
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortSize:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortSize;
       state->current_directory.sort_type = kSortSize;
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortExtension:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortExtension;
       state->current_directory.sort_type = kSortExtension;
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortToggleReverse:
       state->current_directory.sort_changed = true;
       state->current_directory.sort_flags ^= kSortFlagReverse;
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortToggleDirectoriesFirst:
       state->current_directory.sort_changed = true;
       state->current_directory.sort_flags ^= kSortFlagDirectoriesFirst;
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandNone:
-      target_index = state->current_directory.selected_index;  // No change
+      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
   }
 
   if (target_index != -1) {
-    state->current_directory.selected_index = MAX(0, MIN(target_index, last_valid_idx));
+    state->current_directory.nav.cursor_row = MAX(0, MIN(target_index, last_valid_idx));
   }
 
   if (state->current_directory.sort_changed) {
     // Remember current selection to restore it later
     const char* pre_sort_selection_name =
-        state->current_directory.elements[state->current_directory.selected_index].element_name;
+        state->current_directory.elements[state->current_directory.nav.cursor_row].element_name;
 
     // Apply new sort
     SortDirectoryView(&state->current_directory);
 
-    if (arrlen(state->current_directory.search_matches) > 0) {
+    if (arrlen(state->current_directory.nav.search_matches) > 0) {
       // A search is active, we need to re-render the matched indexes
       ApplySearch(state);
     }
     // Walk through the array to find the index of our previous selection
     for (int i = 0; i < arrlen(state->current_directory.elements); i++) {
       if (state->current_directory.elements[i].element_name == pre_sort_selection_name) {
-        state->current_directory.selected_index = i;
+        state->current_directory.nav.cursor_row = i;
         break;
       }
     }
@@ -198,6 +207,8 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
     state->current_directory.sort_changed = false;
   }
 }
+
+// ------------------------------------------------------------------------------------------------
 
 // Attempt to match an in-progress vim command, such as "5j", "gg", or "sn"
 // Grammar:
@@ -243,6 +254,8 @@ VimActionState ParseVimGrammar(const char* vim_buf, VimCommand* command) {
   return command_parse;
 }
 
+// ------------------------------------------------------------------------------------------------
+
 static void HandleKeyNormal(AppState* state, struct tb_event* event) {
   size_t vim_buf_len = strlen(state->vim_buf);
   switch (event->ch) {
@@ -255,7 +268,7 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
       state->vim_buf[0] = '\0';
       state->search_buf[0] = '\0';
       state->active_mode = kModeSearching;
-      arrfree(state->current_directory.search_matches);
+      arrfree(state->current_directory.nav.search_matches);
       break;
 
     case '?':
@@ -266,14 +279,14 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
       // No event.ch, it's a special key
       switch (event->key) {
         case TB_KEY_CTRL_D:
-          state->current_directory.selected_index =
-              MIN(state->current_directory.selected_index + 10,
+          state->current_directory.nav.cursor_row =
+              MIN(state->current_directory.nav.cursor_row + 10,
                   arrlen(state->current_directory.elements) - 1);
           break;
 
         case TB_KEY_CTRL_U:
-          state->current_directory.selected_index =
-              MAX(state->current_directory.selected_index - 10, 0);
+          state->current_directory.nav.cursor_row =
+              MAX(state->current_directory.nav.cursor_row - 10, 0);
           break;
 
         case TB_KEY_ESC:
@@ -281,7 +294,7 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
           state->vim_buf[0] = '\0';
           state->active_mode = kModeNormal;
           // Reset search
-          arrfree(state->current_directory.search_matches);
+          arrfree(state->current_directory.nav.search_matches);
           break;
       }
       break;
@@ -314,13 +327,15 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
   }
 }
 
+// ------------------------------------------------------------------------------------------------
+
 static void HandleKeySearching(AppState* state, struct tb_event* event) {
   size_t search_buf_len = strlen(state->search_buf);
   switch (event->key) {
     case TB_KEY_ESC:
       // Reset vim command
       state->active_mode = kModeNormal;
-      arrfree(state->current_directory.search_matches);
+      arrfree(state->current_directory.nav.search_matches);
       state->search_buf[0] = '\0';
       break;
 
@@ -335,17 +350,17 @@ static void HandleKeySearching(AppState* state, struct tb_event* event) {
 
     case TB_KEY_ENTER: {
       int next_index = FindNextIndex(
-          state->current_directory.search_matches,
-          state->current_directory.selected_index
+          state->current_directory.nav.search_matches,
+          state->current_directory.nav.cursor_row
       );
       if (!state->search_valid) {
         // Clear highlights
-        arrfree(state->current_directory.search_matches);
+        arrfree(state->current_directory.nav.search_matches);
         // Don't jump
         next_index = -1;
       }
       if (next_index >= 0) {
-        state->current_directory.selected_index = next_index;
+        state->current_directory.nav.cursor_row = next_index;
       }
       // Return to normal mode, then use n/N to cycle.
       state->active_mode = kModeNormal;
@@ -361,6 +376,8 @@ static void HandleKeySearching(AppState* state, struct tb_event* event) {
 
   ApplySearch(state);
 }
+
+// ------------------------------------------------------------------------------------------------
 
 static void HandleKeyHelp(AppState* state, struct tb_event* event) {
   switch (event->key) {
@@ -378,6 +395,8 @@ static void HandleKeyHelp(AppState* state, struct tb_event* event) {
       }
   }
 }
+
+// ------------------------------------------------------------------------------------------------
 
 // Poll for events and process them, updating AppState accordingly.
 // Args:

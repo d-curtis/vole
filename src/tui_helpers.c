@@ -192,12 +192,12 @@ void DrawDirectoryElementRow(
   const DirectoryElement* kElement = &view->elements[element_idx];
 
   // Is this element the current cursor position?
-  const bool kSelected = element_idx == view->selected_index;
+  const bool kSelected = element_idx == view->nav.cursor_row;
 
   // Is this element a match for the currently active search?
   bool is_match = false;
-  for (int match_i = 0; match_i < arrlen(view->search_matches); match_i++) {
-    if (element_idx == view->search_matches[match_i]) {
+  for (int match_i = 0; match_i < arrlen(view->nav.search_matches); match_i++) {
+    if (element_idx == view->nav.search_matches[match_i].row) {
       is_match = true;
       break;
     }

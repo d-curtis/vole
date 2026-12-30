@@ -82,16 +82,6 @@ typedef struct {
   struct stat element_stat;
 } DirectoryElement;
 
-typedef struct {
-  char* directory_name;
-  int selected_index;
-  DirectoryElement* elements;
-  int* search_matches;
-  SortType sort_type;
-  SortFlags sort_flags;
-  bool sort_changed;
-} DirectoryView;
-
 // -- UI
 typedef struct {
   int row;
@@ -105,6 +95,15 @@ typedef struct {
   int row_count;
   SearchMatch* search_matches;
 } BufNav;
+
+typedef struct {
+  BufNav nav;
+  char* directory_name;
+  DirectoryElement* elements;
+  SortType sort_type;
+  SortFlags sort_flags;
+  bool sort_changed;
+} DirectoryView;
 
 typedef struct {
   BufNav nav;
@@ -159,9 +158,9 @@ VimActionState ParseVimGrammar(const char*, VimCommand*);
 void HandleEvents(AppState*);
 
 // ----- [ search.c ]
-int* FindElementsByName(DirectoryView*, const char*, int*, int);
-int FindNextIndex(int*, int);
-int FindPrevIndex(int*, int);
+SearchMatch* FindElementsByName(DirectoryView*, const char*, int*, int);
+int FindNextIndex(SearchMatch*, int);
+int FindPrevIndex(SearchMatch*, int);
 
 // ----- [ sort.c ]
 void SortDirectoryView(DirectoryView*);

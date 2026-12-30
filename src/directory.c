@@ -40,10 +40,11 @@ int ParseDirectory(DirectoryView* view, const char* path) {
   }
   closedir(dir);
 
+  BufNav nav = {0, 0, arrlen(elements), NULL};
+
   view->directory_name = real_path;
-  view->selected_index = 0;
+  view->nav = nav;
   view->elements = elements;
-  view->search_matches = NULL;
   view->sort_type = kSortName;
   view->sort_flags = kSortFlagDirectoriesFirst;
   view->sort_changed = false;
@@ -61,7 +62,7 @@ void FreeDirectory(DirectoryView* view) {
     free(view->elements[i].element_name);
   }
   arrfree(view->elements);
-  arrfree(view->search_matches);
+  arrfree(view->nav.search_matches);
   free((void*)view->directory_name);
 }
 
@@ -104,7 +105,7 @@ int ChangeDirectory(DirectoryView* cur_view, const char* new_dir) {
         next_view.elements[i].element_name
     );
     if (strcmp(tmp_abs_path, cur_view->directory_name) == 0) {
-      next_view.selected_index = i;
+      next_view.nav.cursor_row = i;
       break;
     }
   }

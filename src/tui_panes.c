@@ -39,7 +39,7 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
   // Figure out an array offset for windowed vertical scrolling
   int window_offset = MAX(
       0,
-      MIN(view->selected_index - (kContentHeight / 2), arrlen(view->elements) - kContentHeight)
+      MIN(view->nav.cursor_row - (kContentHeight / 2), arrlen(view->elements) - kContentHeight)
   );
 
   // Draw the element rows, from the scroll offset
@@ -69,6 +69,7 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
   const int kContentEndX = points->x2 - 1;  // exclusive
   const int kContentStartY = points->y1 + 1;
   const int kContentHeight = points->y2 - points->y1 - 2;
+  DirectoryElement* selected_element = &view->elements[view->nav.cursor_row];
 
   border_redraw(points, theme->border, theme->background_panel);
 
@@ -79,31 +80,8 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
     }
   }
 
-  DirectoryElement* selected_element = &view->elements[view->selected_index];
-
-  // File name over the border, if there's room for at least "╢…╟"
+  // File name over the border
   DrawBorderText(selected_element->element_name, kContentStartX, kContentEndX, points->y1, theme);
-  /*
-  if (kContentEndX - kContentStartX >= 3) {
-    tb_set_cell(kContentStartX, points->y1, U'╢', theme->border, theme->background_panel);
-    int path_width = PrintTruncated(
-        kContentStartX + 1,
-        points->y1,
-        kContentEndX - 1,
-        theme->border,
-        theme->background_panel,
-        view->elements[view->selected_index].element_name,
-        kTruncateRight
-    );
-    tb_set_cell(
-        kContentStartX + 1 + path_width,
-        points->y1,
-        U'╟',
-        theme->border,
-        theme->background_panel
-    );
-  }
-  */
 
   struct passwd* pwd = getpwuid(selected_element->element_stat.st_uid);  // Owner
   struct group* grp = getgrgid(selected_element->element_stat.st_gid);   // Group
