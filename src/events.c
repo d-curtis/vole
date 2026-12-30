@@ -63,6 +63,25 @@ static VimActionState LookupCommandBinding(const char *command_str,
   return kActionParseInvalid;
 }
 
+void ApplySearch(AppState *state) {
+  if (state->search_buf[0] == '\0') {
+    arrfree(state->current_directory.search_matches);
+    state->search_valid = true;
+    return;
+  }
+
+  int re_err = 0;
+  int *re_matches = FindElementsByName(&state->current_directory,
+                                       state->search_buf, &re_err, 0);
+  if (re_err != 0) {
+    state->search_valid = false;
+  } else {
+    state->search_valid = true;
+    arrfree(state->current_directory.search_matches);
+    state->current_directory.search_matches = re_matches;
+  }
+}
+
 void ApplyVimCommand(AppState *state, const VimCommand *command) {
   int count = (command->count == 0) ? 1 : command->count;
   int target_index;
@@ -170,6 +189,10 @@ void ApplyVimCommand(AppState *state, const VimCommand *command) {
   if (state->current_directory.sort_changed) {
     // Apply new sort
     SortDirectoryView(&state->current_directory);
+    if (strlen(state->search_buf) > 1) {
+      // A search is active, we need to re-render the matched indexes
+      ApplySearch(state);
+    }
 
     state->current_directory.sort_changed = false;
   }
@@ -336,23 +359,7 @@ static void HandleKeySearching(AppState *state, struct tb_event *event) {
     break;
   }
 
-  // Process any changes to the search buffer
-  if (state->search_buf[0] == '\0') {
-    arrfree(state->current_directory.search_matches);
-    state->search_valid = true;
-    return;
-  }
-
-  int re_err = 0;
-  int *re_matches = FindElementsByName(&state->current_directory,
-                                       state->search_buf, &re_err, 0);
-  if (re_err != 0) {
-    state->search_valid = false;
-  } else {
-    state->search_valid = true;
-    arrfree(state->current_directory.search_matches);
-    state->current_directory.search_matches = re_matches;
-  }
+  ApplySearch(state);
 }
 
 static void HandleKeyHelp(AppState *state, struct tb_event *event) {
