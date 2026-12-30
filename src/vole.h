@@ -121,6 +121,8 @@ int CountDigits(int);
 void HumanReadableSize(off_t, char*, size_t);
 int SortTypeToString(char*, SortType, SortFlags);
 void ScreenBrightness(int);
+void DrawBorderText(const char*, int, int, int, Theme*);
+void DrawDirectoryElementRow(DirectoryView*, int, int, int, int, Theme*);
 
 // ----- [ tui_panes.c ]
 void WidgetDirectoryPane(struct widget_points*, DirectoryView*, Theme*);

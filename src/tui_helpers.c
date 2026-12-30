@@ -145,3 +145,118 @@ void ScreenBrightness(int percent) {
     }
   }
 }
+
+// ------------------------------------------------------------------------------------------------
+
+//  Draw text flanked by box drawing characters, to style with pane borders.
+//  Args:
+//    const char* text:   The string to draw
+//    int start_x:        Starting X position
+//    int end_x:          Maximum X position, to truncate to
+//    int y:              Y position
+//    Theme* theme:       Theme to use for colours
+void DrawBorderText(const char* text, int start_x, int end_x, int y, Theme* theme) {
+  if (end_x - start_x >= 3) {
+    tb_set_cell(start_x, y, U'╢', theme->border, theme->background_panel);
+    int path_width = PrintTruncated(
+        start_x + 1,
+        y,
+        end_x - 1,
+        theme->border,
+        theme->background_panel,
+        text,
+        kTruncateLeft
+    );
+    tb_set_cell(start_x + 1 + path_width, y, U'╟', theme->border, theme->background_panel);
+  }
+}
+
+// ------------------------------------------------------------------------------------------------
+
+//  Draw a DirectoryElement row
+//  Args:
+//    DirectoryView* view:  Pointer to the view the element lives in
+//    int element_idx:      Index of the element in the view
+//    int start_x:          Starting X position
+//    int end_x:            Ending X position
+//    int y:                Y position
+//    Theme* theme:         Theme to use for colours
+void DrawDirectoryElementRow(
+    DirectoryView* view,
+    int element_idx,
+    int start_x,
+    int end_x,
+    int y,
+    Theme* theme
+) {
+  const DirectoryElement* kElement = &view->elements[element_idx];
+
+  // Is this element the current cursor position?
+  const bool kSelected = element_idx == view->selected_index;
+
+  // Is this element a match for the currently active search?
+  bool is_match = false;
+  for (int match_i = 0; match_i < arrlen(view->search_matches); match_i++) {
+    if (element_idx == view->search_matches[match_i]) {
+      is_match = true;
+      break;
+    }
+  }
+
+  // Figure out the colours to use
+  uint32_t elem_fg, lineno_fg, elem_bg;
+  switch ((kSelected << 1) | is_match) {
+    case 0b11:  // selected, match
+      elem_fg = theme->text_on_accent;
+      lineno_fg = theme->accent;
+      elem_bg = theme->match_background_current;
+      break;
+    case 0b10:  // selected, !match
+      elem_fg = theme->text_on_accent;
+      lineno_fg = theme->accent;
+      elem_bg = theme->accent;
+      break;
+    case 0b01:  // !selected, match
+      elem_fg = theme->match_text;
+      lineno_fg = theme->match_background;
+      elem_bg = theme->match_background;
+      break;
+    case 0b00:  // !selected, !match
+      elem_fg = theme->text;
+      lineno_fg = theme->text_muted;
+      elem_bg = theme->background_panel;
+      break;
+  }
+
+  // Draw line counter
+  const size_t kIndexStrLength = CountDigits(arrlen(view->elements)) + 1;
+  char num_str[kIndexStrLength];
+  snprintf(num_str, kIndexStrLength, "%d", element_idx + 1);
+  widget_print_str(start_x, y, end_x, lineno_fg, theme->background_panel, num_str);
+
+  // Draw size on disk
+  char size_str[9];
+  HumanReadableSize(kElement->element_stat.st_size, size_str, 9);
+  widget_print_str(end_x - 8, y, end_x, theme->text_muted, theme->background_panel, size_str);
+
+  // Draw element icon
+  FileIcon icon = LookupFileIcon(kElement->element_name, kElement->element_type);
+  tb_set_cell(
+      start_x + kIndexStrLength,
+      y,
+      icon.glyph,
+      theme->icon_colors[icon.color],
+      theme->background_panel
+  );
+
+  // Draw element name
+  PrintTruncated(
+      start_x + kIndexStrLength + 3,
+      y,
+      end_x - 8,
+      elem_fg,
+      elem_bg,
+      kElement->element_name,
+      kTruncateRight
+  );
+}
