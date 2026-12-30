@@ -23,123 +23,87 @@ void ApplySearch(AppState* state) {
 
 // ------------------------------------------------------------------------------------------------
 
+static void ApplySort(AppState* state) {
+  // Remember current selection to restore it later
+  const char* pre_sort_selection_name =
+      state->current_directory.elements[state->current_directory.nav.cursor_row].element_name;
+
+  // Apply new sort
+  SortDirectoryView(&state->current_directory);
+
+  if (arrlen(state->current_directory.nav.search_matches) > 0) {
+    // A search is active, we need to re-render the matched indexes
+    ApplySearch(state);
+  }
+  // Walk through the array to find the index of our previous selection
+  for (int i = 0; i < arrlen(state->current_directory.elements); i++) {
+    if (state->current_directory.elements[i].element_name == pre_sort_selection_name) {
+      state->current_directory.nav.cursor_row = i;
+      break;
+    }
+  }
+
+  state->current_directory.sort_changed = false;
+}
+
+// ------------------------------------------------------------------------------------------------
+
 void ApplyVimCommand(AppState* state, const VimCommand* command) {
-  int count = (command->count == 0) ? 1 : command->count;
-  int target_index;
+  if (ApplyNavCommand(&state->current_directory.nav, command)) {
+    return;
+  }
 
-  const int last_valid_idx = arrlen(state->current_directory.elements) - 1;
   switch (command->type) {
-    case kCommandLineDown:
-      target_index = state->current_directory.nav.cursor_row + count;
-      break;
-
-    case kCommandLineUp:
-      target_index = state->current_directory.nav.cursor_row - count;
-      break;
-
-    case kCommandFirstLine:
-      target_index = 0;
-      break;
-
-    case kCommandNamedLine:
-      target_index = (command->count == 0) ? last_valid_idx : command->count - 1;
-      break;
-
     case kCommandMoveLeft:
-      target_index = -1;
       ChangeDirectory(&state->current_directory, "..");
       break;
 
     case kCommandMoveRight:
-      target_index = -1;
       ChangeDirectory(
           &state->current_directory,
           state->current_directory.elements[state->current_directory.nav.cursor_row].element_name
       );
       break;
 
-    case kCommandNextSearch:
-      target_index = state->current_directory.nav.cursor_row;
-      while (count > 0) {
-        target_index = FindNextIndex(state->current_directory.nav.search_matches, target_index);
-        count--;
-      }
-      break;
-
-    case kCommandPrevSearch:
-      target_index = state->current_directory.nav.cursor_row;
-      while (count > 0) {
-        target_index = FindPrevIndex(state->current_directory.nav.search_matches, target_index);
-        count--;
-      }
-      break;
-
     case kCommandSortName:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortName;
       state->current_directory.sort_type = kSortName;
-      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortModified:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortModified;
       state->current_directory.sort_type = kSortModified;
-      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortSize:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortSize;
       state->current_directory.sort_type = kSortSize;
-      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortExtension:
       state->current_directory.sort_changed = state->current_directory.sort_type != kSortExtension;
       state->current_directory.sort_type = kSortExtension;
-      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortToggleReverse:
       state->current_directory.sort_changed = true;
       state->current_directory.sort_flags ^= kSortFlagReverse;
-      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandSortToggleDirectoriesFirst:
       state->current_directory.sort_changed = true;
       state->current_directory.sort_flags ^= kSortFlagDirectoriesFirst;
-      target_index = state->current_directory.nav.cursor_row;  // No change
       break;
 
     case kCommandNone:
-      target_index = state->current_directory.nav.cursor_row;  // No change
+      break;
+
+    default:
       break;
   }
 
-  if (target_index != -1) {
-    state->current_directory.nav.cursor_row = MAX(0, MIN(target_index, last_valid_idx));
-  }
-
   if (state->current_directory.sort_changed) {
-    // Remember current selection to restore it later
-    const char* pre_sort_selection_name =
-        state->current_directory.elements[state->current_directory.nav.cursor_row].element_name;
-
-    // Apply new sort
-    SortDirectoryView(&state->current_directory);
-
-    if (arrlen(state->current_directory.nav.search_matches) > 0) {
-      // A search is active, we need to re-render the matched indexes
-      ApplySearch(state);
-    }
-    // Walk through the array to find the index of our previous selection
-    for (int i = 0; i < arrlen(state->current_directory.elements); i++) {
-      if (state->current_directory.elements[i].element_name == pre_sort_selection_name) {
-        state->current_directory.nav.cursor_row = i;
-        break;
-      }
-    }
-
-    state->current_directory.sort_changed = false;
+    ApplySort(state);
   }
 }
 
@@ -147,6 +111,7 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
 
 static void HandleKeyNormal(AppState* state, struct tb_event* event) {
   size_t vim_buf_len = strlen(state->vim_buf);
+  VimCommand tmp_command = {0};
   switch (event->ch) {
     case 'q':
       tb_shutdown();
@@ -168,14 +133,15 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
       // No event.ch, it's a special key
       switch (event->key) {
         case TB_KEY_CTRL_D:
-          state->current_directory.nav.cursor_row =
-              MIN(state->current_directory.nav.cursor_row + 10,
-                  arrlen(state->current_directory.elements) - 1);
+          tmp_command.count = 10;
+          tmp_command.type = kCommandLineDown;
+          ApplyNavCommand(&state->current_directory.nav, &tmp_command);
           break;
 
         case TB_KEY_CTRL_U:
-          state->current_directory.nav.cursor_row =
-              MAX(state->current_directory.nav.cursor_row - 10, 0);
+          tmp_command.count = 10;
+          tmp_command.type = kCommandLineUp;
+          ApplyNavCommand(&state->current_directory.nav, &tmp_command);
           break;
 
         case TB_KEY_ESC:

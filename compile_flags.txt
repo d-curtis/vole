@@ -1,6 +1,7 @@
 -std=gnu11
 -Wall
 -Wextra
+-Wconditional-uninitialized
 -isystem
 vendor
 -Isrc

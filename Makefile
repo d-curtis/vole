@@ -1,7 +1,7 @@
 # -isystem (rather than -I) silences warnings from third-party headers.
 # TB_OPT_ATTR_W=32 makes termbox2 colours wide enough for 24-bit RGB. Every file must agree on
 # it, so run `make clean` after changing it.
-CFLAGS = -std=gnu11 -Wall -Wextra -g -isystem vendor -DTB_OPT_ATTR_W=32 -MMD
+CFLAGS = -std=gnu11 -Wall -Wextra -Wconditional-uninitialized -g -isystem vendor -DTB_OPT_ATTR_W=32 -MMD
 # Runtime checks for undefined behaviour. Adding `address` would catch memory bugs too, but
 # Apple clang 17's AddressSanitizer hangs at startup on macOS 27; retry it after an Xcode update.
 SAN = -fsanitize=undefined
