@@ -54,7 +54,7 @@ typedef enum {
 } VimCommandType;
 
 typedef struct {
-  int count; // 0 if not given
+  int count;  // 0 if not given
   VimCommandType type;
 } VimCommand;
 
@@ -78,15 +78,15 @@ typedef enum {
 
 typedef struct {
   DirectoryElementType element_type;
-  char *element_name;
+  char* element_name;
   struct stat element_stat;
 } DirectoryElement;
 
 typedef struct {
-  char *directory_name;
+  char* directory_name;
   int selected_index;
-  DirectoryElement *elements;
-  int *search_matches;
+  DirectoryElement* elements;
+  int* search_matches;
   SortType sort_type;
   SortFlags sort_flags;
   bool sort_changed;
@@ -94,8 +94,8 @@ typedef struct {
 
 // -- Icons
 typedef struct {
-  uint32_t glyph;  // Unicode code point, ready for tb_set_cell
-  IconColor color; // index into Theme.icon_colors
+  uint32_t glyph;   // Unicode code point, ready for tb_set_cell
+  IconColor color;  // index into Theme.icon_colors
 } FileIcon;
 
 // -- App global model
@@ -103,43 +103,41 @@ typedef struct {
 typedef struct {
   DirectoryView current_directory;
   Theme theme;
-  char *vim_buf; // in-progress vim command
+  char* vim_buf;  // in-progress vim command
   VimActionState vim_state;
-  char *search_buf;
+  char* search_buf;
   bool search_valid;
   ActiveMode active_mode;
 } AppState;
 
 // ----- [ directory.c ]
-void FreeDirectory(DirectoryView *);
-int ParseDirectory(DirectoryView *, const char *);
-int ChangeDirectory(DirectoryView *, const char *);
+void FreeDirectory(DirectoryView*);
+int ParseDirectory(DirectoryView*, const char*);
+int ChangeDirectory(DirectoryView*, const char*);
 
 // ----- [ widgets.c ]
-int PrintTruncated(int, int, int, uintattr_t, uintattr_t, const char *,
-                   TruncateSide);
+int PrintTruncated(int, int, int, uintattr_t, uintattr_t, const char*, TruncateSide);
 int CountDigits(int);
-void HumanReadableSize(off_t, char *, size_t);
-void WidgetDirectoryPane(struct widget_points *, DirectoryView *, Theme *);
-void WidgetReaderPane(struct widget_points *, DirectoryView *, Theme *);
-void WidgetStatusLine(const char *, VimActionState, const char *, ActiveMode,
-                      bool, Theme *);
-void WidgetHelpPane(struct widget_points *, Theme *);
+void HumanReadableSize(off_t, char*, size_t);
+void WidgetDirectoryPane(struct widget_points*, DirectoryView*, Theme*);
+void WidgetReaderPane(struct widget_points*, DirectoryView*, Theme*);
+void WidgetStatusLine(const char*, VimActionState, const char*, ActiveMode, bool, Theme*);
+void WidgetHelpPane(struct widget_points*, Theme*);
 void ScreenBrightness(int);
 
 // ----- [ nerdfont.c ]
-FileIcon LookupFileIcon(const char *, DirectoryElementType);
+FileIcon LookupFileIcon(const char*, DirectoryElementType);
 
 // ----- [ events.c ]
-VimActionState ParseVimGrammar(const char *, VimCommand *);
-void HandleEvents(AppState *);
+VimActionState ParseVimGrammar(const char*, VimCommand*);
+void HandleEvents(AppState*);
 
 // ----- [ search.c ]
-int *FindElementsByName(DirectoryView *, const char *, int *, int);
-int FindNextIndex(int *, int);
-int FindPrevIndex(int *, int);
+int* FindElementsByName(DirectoryView*, const char*, int*, int);
+int FindNextIndex(int*, int);
+int FindPrevIndex(int*, int);
 
 // ----- [ sort.c ]
-void SortDirectoryView(DirectoryView *);
+void SortDirectoryView(DirectoryView*);
 
 #endif

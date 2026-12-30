@@ -10,10 +10,9 @@
 // Returns:
 //  Pointer to a stb_ds array containing indexes of any matching elements
 //
-int *FindElementsByName(DirectoryView *view, const char *re_str, int *re_err,
-                        int re_flags) {
+int* FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, int re_flags) {
   regex_t re;
-  int *matched_elements = NULL;
+  int* matched_elements = NULL;
 
   *re_err = regcomp(&re, re_str, REG_EXTENDED | REG_NOSUB | re_flags);
   if (*re_err != 0) {
@@ -37,7 +36,7 @@ int *FindElementsByName(DirectoryView *view, const char *re_str, int *re_err,
 // Returns:
 //  Index of the next matching element, or -1 if there are no matches
 //
-int FindNextIndex(int *search_matches, int current_index) {
+int FindNextIndex(int* search_matches, int current_index) {
   if (arrlen(search_matches) == 0) {
     return -1;
   }
@@ -58,7 +57,7 @@ int FindNextIndex(int *search_matches, int current_index) {
 // Returns:
 //  Index of the next matching element, or -1 if there are no matches
 //
-int FindPrevIndex(int *search_matches, int current_index) {
+int FindPrevIndex(int* search_matches, int current_index) {
   if (arrlen(search_matches) == 0) {
     return -1;
   }

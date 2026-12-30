@@ -2,18 +2,21 @@
 
 // ===== ===== ===== ===== =====
 
-void DrawTui(AppState *state) {
+void DrawTui(AppState* state) {
   tb_clear();
 
-  WidgetStatusLine(state->vim_buf, state->vim_state, state->search_buf,
-                   state->active_mode, state->search_valid, &state->theme);
+  WidgetStatusLine(
+      state->vim_buf,
+      state->vim_state,
+      state->search_buf,
+      state->active_mode,
+      state->search_valid,
+      &state->theme
+  );
 
-  struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0,
-                                           tb_height() - 1};
-  struct widget_points kReaderPoints = {tb_width() / 2, tb_width(), 0,
-                                        tb_height() - 1};
-  WidgetDirectoryPane(&kDirectoryPoints, &state->current_directory,
-                      &state->theme);
+  struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0, tb_height() - 1};
+  struct widget_points kReaderPoints = {tb_width() / 2, tb_width(), 0, tb_height() - 1};
+  WidgetDirectoryPane(&kDirectoryPoints, &state->current_directory, &state->theme);
   WidgetReaderPane(&kReaderPoints, &state->current_directory, &state->theme);
 
   if (state->active_mode == kModeHelp) {
@@ -27,7 +30,7 @@ void DrawTui(AppState *state) {
 
 // ===== ===== ===== ===== =====
 
-int main(int argc, char *argv[]) {
+int main(int argc, char* argv[]) {
   setlocale(LC_ALL, "");
   int err = tb_init();
   if (err != TB_OK) {

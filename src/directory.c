@@ -6,20 +6,20 @@
 //  const char *path:     Path of the directory to parse.
 // Returns:
 //  int: 0 on success, -1 on failure.
-int ParseDirectory(DirectoryView *view, const char *path) {
-  char *real_path = realpath(path, NULL);
+int ParseDirectory(DirectoryView* view, const char* path) {
+  char* real_path = realpath(path, NULL);
   if (real_path == NULL) {
     return -1;
   }
-  DIR *dir = opendir(real_path);
+  DIR* dir = opendir(real_path);
   if (!dir) {
     free(real_path);
     return -1;
   }
 
-  DirectoryElement *elements = NULL;
+  DirectoryElement* elements = NULL;
 
-  struct dirent *entry;
+  struct dirent* entry;
   while ((entry = readdir(dir)) != NULL) {
     struct stat el_stat = {0};
     const int kDirfd = dirfd(dir);
@@ -31,8 +31,11 @@ int ParseDirectory(DirectoryView *view, const char *path) {
         // uhhhh
       }
     }
-    DirectoryElement el = {S_ISDIR(el_stat.st_mode) ? kDirectory : kFile,
-                           strdup(entry->d_name), el_stat};
+    DirectoryElement el = {
+        S_ISDIR(el_stat.st_mode) ? kDirectory : kFile,
+        strdup(entry->d_name),
+        el_stat
+    };
     arrput(elements, el);
   }
   closedir(dir);
@@ -53,13 +56,13 @@ int ParseDirectory(DirectoryView *view, const char *path) {
 // Frees the memory allocated for a DirectoryView struct.
 // Args:
 //  DirectoryView *view:  Pointer to the DirectoryView to free.
-void FreeDirectory(DirectoryView *view) {
+void FreeDirectory(DirectoryView* view) {
   for (int i = 0; i < arrlen(view->elements); i++) {
     free(view->elements[i].element_name);
   }
   arrfree(view->elements);
   arrfree(view->search_matches);
-  free((void *)view->directory_name);
+  free((void*)view->directory_name);
 }
 
 // Create a new DirectoryView and, if it's all chill,
@@ -72,14 +75,12 @@ void FreeDirectory(DirectoryView *view) {
 // TODO: Maybe we should just take the abs path here, allowing us to jump to
 //      arbitrary places, maybe through a vim :command later
 //
-int ChangeDirectory(DirectoryView *cur_view, const char *new_dir) {
+int ChangeDirectory(DirectoryView* cur_view, const char* new_dir) {
   DirectoryView next_view = {0};
-  size_t next_path_size =
-      strlen(cur_view->directory_name) + strlen(new_dir) + 2;
+  size_t next_path_size = strlen(cur_view->directory_name) + strlen(new_dir) + 2;
   char next_path[next_path_size];
 
-  snprintf(next_path, next_path_size, "%s/%s", cur_view->directory_name,
-           new_dir);
+  snprintf(next_path, next_path_size, "%s/%s", cur_view->directory_name, new_dir);
 
   int result = ParseDirectory(&next_view, next_path);
   if (result != 0) {
@@ -94,9 +95,14 @@ int ChangeDirectory(DirectoryView *cur_view, const char *new_dir) {
   // Set the cursor to the directory we came from when moving up in the tree
   char tmp_abs_path[PATH_MAX];
   for (int i = 0; i < arrlen(next_view.elements); i++) {
-    snprintf(tmp_abs_path, PATH_MAX, "%s%s%s", next_view.directory_name,
-             (strcmp(next_view.directory_name, "/") == 0) ? "" : "/",
-             next_view.elements[i].element_name);
+    snprintf(
+        tmp_abs_path,
+        PATH_MAX,
+        "%s%s%s",
+        next_view.directory_name,
+        (strcmp(next_view.directory_name, "/") == 0) ? "" : "/",
+        next_view.elements[i].element_name
+    );
     if (strcmp(tmp_abs_path, cur_view->directory_name) == 0) {
       next_view.selected_index = i;
       break;

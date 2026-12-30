@@ -17,7 +17,7 @@ typedef enum {
   kIconPurple,
   kIconRed,
   kIconYellow,
-  kIconColorCount, // not a colour: keep last
+  kIconColorCount,  // not a colour: keep last
 } IconColor;
 
 typedef struct {

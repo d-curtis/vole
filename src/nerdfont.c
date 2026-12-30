@@ -3,7 +3,7 @@
 #include "vole.h"
 
 typedef struct {
-  const char *name;
+  const char* name;
   uint32_t glyph;
   IconColor color;
 } FileIconBinding;
@@ -963,10 +963,13 @@ static const FileIconBinding kDirectoryIcons[] = {
 //  FileIcon *icon:                Set to the match, or left alone if none.
 // Returns:
 //  bool: Whether a match was found.
-static bool FindIcon(const FileIconBinding *table, size_t count,
-                     const char *name,
-                     int (*compare)(const char *, const char *),
-                     FileIcon *icon) {
+static bool FindIcon(
+    const FileIconBinding* table,
+    size_t count,
+    const char* name,
+    int (*compare)(const char*, const char*),
+    FileIcon* icon
+) {
   for (size_t i = 0; i < count; i++) {
     if (compare(table[i].name, name) == 0) {
       *icon = (FileIcon){table[i].glyph, table[i].color};
@@ -983,7 +986,7 @@ static bool FindIcon(const FileIconBinding *table, size_t count,
 //  DirectoryElementType type:  Whether it is a file or a directory.
 // Returns:
 //  FileIcon: The matching icon, or a default one.
-FileIcon LookupFileIcon(const char *name, DirectoryElementType type) {
+FileIcon LookupFileIcon(const char* name, DirectoryElementType type) {
   FileIcon icon;
 
   if (type == kDirectory) {
@@ -993,17 +996,14 @@ FileIcon LookupFileIcon(const char *name, DirectoryElementType type) {
   }
 
   icon = kDefaultFileIcon;
-  if (FindIcon(kFileNameIcons, COUNT(kFileNameIcons), name, strcmp, &icon))
-    return icon;
+  if (FindIcon(kFileNameIcons, COUNT(kFileNameIcons), name, strcmp, &icon)) return icon;
 
-  const char *dot = strrchr(name, '.');
+  const char* dot = strrchr(name, '.');
   if (dot) {
-    const char *extension = dot + 1;
+    const char* extension = dot + 1;
     // Exact case first, as a few differ only by case
-    if (!FindIcon(kExtensionIcons, COUNT(kExtensionIcons), extension, strcmp,
-                  &icon))
-      FindIcon(kExtensionIcons, COUNT(kExtensionIcons), extension, strcasecmp,
-               &icon);
+    if (!FindIcon(kExtensionIcons, COUNT(kExtensionIcons), extension, strcmp, &icon))
+      FindIcon(kExtensionIcons, COUNT(kExtensionIcons), extension, strcasecmp, &icon);
   }
   return icon;
 }
