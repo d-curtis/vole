@@ -187,11 +187,25 @@ void ApplyVimCommand(AppState *state, const VimCommand *command) {
   }
 
   if (state->current_directory.sort_changed) {
+    // Remember current selection to restore it later
+    const char *pre_sort_selection_name =
+        state->current_directory
+            .elements[state->current_directory.selected_index]
+            .element_name;
+
     // Apply new sort
     SortDirectoryView(&state->current_directory);
-    if (strlen(state->search_buf) > 1) {
+
+    if (strlen(state->search_buf) > 0) {
       // A search is active, we need to re-render the matched indexes
       ApplySearch(state);
+    }
+    // Walk through the array to find the index of our previous selection
+    for (int i = 0; i < arrlen(state->current_directory.elements); i++) {
+      if (state->current_directory.elements[i].element_name ==
+          pre_sort_selection_name) {
+        state->current_directory.selected_index = i;
+      }
     }
 
     state->current_directory.sort_changed = false;
