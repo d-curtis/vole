@@ -2,14 +2,6 @@
 
 // ------------------------------------------------------------------------------------------------
 
-// Prints a string, ending it with "…" if it doesn't fit.
-// Args:
-//  int x, y:             Position of the first character.
-//  int max_x:            Column to stop before (exclusive).
-//  uintattr_t fg, bg:    Text and background colours.
-//  const char *str:      The string to print.
-// Returns:
-//  int: The number of columns drawn.
 int PrintTruncated(
     int x,
     int y,
@@ -38,11 +30,6 @@ int PrintTruncated(
 
 // ------------------------------------------------------------------------------------------------
 
-// Return the number of digits in a number. 100 -> 3
-// Args:
-//  int n:  Number to count
-// Returns:
-//  int:    How many digits are in n
 int CountDigits(int n) {
   int count = 0;
   if (n == 0) return 1;
@@ -55,13 +42,6 @@ int CountDigits(int n) {
 
 // ------------------------------------------------------------------------------------------------
 
-// Look up a shorthand string for a given SortType
-// Args:
-//  char* buf:            Buffer to use for output
-//  SortType sort_type:   Enum to look up a string for
-//  SortFlags sort_flags: Flags to add to the string
-// Returns:
-//  int:                  Number of columns the result string takes up
 int SortTypeToString(char* buf, SortType sort_type, SortFlags sort_flags) {
   char mode_str[5] = "";
   switch (sort_type) {
@@ -91,11 +71,6 @@ int SortTypeToString(char* buf, SortType sort_type, SortFlags sort_flags) {
 
 // ------------------------------------------------------------------------------------------------
 
-// Translate a byte size into more readable units
-// Args:
-//  off_t byte_size:  Input size in bytes
-//  char* buf:        Buffer to use for output
-//  size_t buf_len:   Length of the output buffer
 void HumanReadableSize(off_t byte_size, char* buf, size_t buf_len) {
   char units[7] = {'B', 'K', 'M', 'G', 'T', 'P', 'E'};
   int divisions = 0;
@@ -109,12 +84,11 @@ void HumanReadableSize(off_t byte_size, char* buf, size_t buf_len) {
 
 // ------------------------------------------------------------------------------------------------
 
-// Adjust the overall brightness of a given screen colour
-// Args:
-//  uint32_t src: Input RGB 8/8/8 colour value
-//  int percent:  Percentage of output lightness
-// Returns:
-//  uint32_t:     Output RGB 8/8/8 colour value
+/// Adjust the overall brightness of a given screen colour
+///
+/// @param src      Input RGB 8/8/8 colour value
+/// @param percent  Percentage of output lightness
+/// @return Output RGB 8/8/8 colour value
 static uint32_t Darken(uint32_t src, int percent) {
   uint32_t r = (src >> 16) & 0xff;
   uint32_t g = (src >> 8) & 0xff;
@@ -127,9 +101,6 @@ static uint32_t Darken(uint32_t src, int percent) {
 
 // ------------------------------------------------------------------------------------------------
 
-// Adjust the overall brightness of the current display buffer
-// Args:
-//  int percent:  Percentage of output lightness
 void ScreenBrightness(int percent) {
   struct tb_cell* working_cell;
   for (int y = 0; y < tb_height(); y++) {
@@ -148,13 +119,6 @@ void ScreenBrightness(int percent) {
 
 // ------------------------------------------------------------------------------------------------
 
-//  Draw text flanked by box drawing characters, to style with pane borders.
-//  Args:
-//    const char* text:   The string to draw
-//    int start_x:        Starting X position
-//    int end_x:          Maximum X position, to truncate to
-//    int y:              Y position
-//    Theme* theme:       Theme to use for colours
 void DrawBorderText(const char* text, int start_x, int end_x, int y, Theme* theme) {
   if (end_x - start_x >= 3) {
     tb_set_cell(start_x, y, U'╢', theme->border, theme->background_panel);
@@ -173,14 +137,6 @@ void DrawBorderText(const char* text, int start_x, int end_x, int y, Theme* them
 
 // ------------------------------------------------------------------------------------------------
 
-//  Draw a DirectoryElement row
-//  Args:
-//    DirectoryView* view:  Pointer to the view the element lives in
-//    int element_idx:      Index of the element in the view
-//    int start_x:          Starting X position
-//    int end_x:            Ending X position
-//    int y:                Y position
-//    Theme* theme:         Theme to use for colours
 void DrawDirectoryElementRow(
     DirectoryView* view,
     int element_idx,

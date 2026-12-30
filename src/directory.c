@@ -1,11 +1,7 @@
 #include "vole.h"
 
-// Loads the contents of a directory into a DirectoryView struct.
-// Args:
-//  DirectoryView *view:  Pointer to the DirectoryView to populate.
-//  const char *path:     Path of the directory to parse.
-// Returns:
-//  int: 0 on success, -1 on failure.
+// ------------------------------------------------------------------------------------------------
+
 int ParseDirectory(DirectoryView* view, const char* path) {
   char* real_path = realpath(path, NULL);
   if (real_path == NULL) {
@@ -54,9 +50,8 @@ int ParseDirectory(DirectoryView* view, const char* path) {
   return 0;
 }
 
-// Frees the memory allocated for a DirectoryView struct.
-// Args:
-//  DirectoryView *view:  Pointer to the DirectoryView to free.
+// ------------------------------------------------------------------------------------------------
+
 void FreeDirectory(DirectoryView* view) {
   for (int i = 0; i < arrlen(view->elements); i++) {
     free(view->elements[i].element_name);
@@ -66,16 +61,8 @@ void FreeDirectory(DirectoryView* view) {
   free((void*)view->directory_name);
 }
 
-// Create a new DirectoryView and, if it's all chill,
-// free the old one before swapping it in.
-// Args:
-//  DirectoryView *cur_view:  Pointer to the currently loaded view
-//  const char *new_dir:      String of the child directory to move to
-// Returns: 0 if ok, else result from `ParseDirectory`
-//
-// TODO: Maybe we should just take the abs path here, allowing us to jump to
-//      arbitrary places, maybe through a vim :command later
-//
+// ------------------------------------------------------------------------------------------------
+
 int ChangeDirectory(DirectoryView* cur_view, const char* new_dir) {
   DirectoryView next_view = {0};
   size_t next_path_size = strlen(cur_view->directory_name) + strlen(new_dir) + 2;

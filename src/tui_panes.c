@@ -2,11 +2,6 @@
 
 // ------------------------------------------------------------------------------------------------
 
-// Draw a Directory pane; This is a pane displaying a given DirectoryView as a navigable list
-// Args:
-//  struct widget_points* widget_points:  Bounding rectangle
-//  DirectoryView* view:                  The view data to render
-//  Theme* theme:                         Colour theme to use
 void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
@@ -53,11 +48,6 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
 
 // ------------------------------------------------------------------------------------------------
 
-// Draw a Reader pane
-// Args:
-//  struct widget_points* widget_points:  Bounding rectangle
-//  DirectoryView* view:                  The view data to render
-//  Theme* theme:                         Colour theme to use
 void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
@@ -110,10 +100,6 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
 
 // ------------------------------------------------------------------------------------------------
 
-// Draw a Help reader pane
-// Args:
-//  struct widget_points* widget_points:  Bounding rectangle
-//  Theme* theme:                         Colour theme to use
 void WidgetHelpPane(struct widget_points* points, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
@@ -182,14 +168,6 @@ void WidgetHelpPane(struct widget_points* points, Theme* theme) {
 
 // ------------------------------------------------------------------------------------------------
 
-// Draw the status line
-// Args:
-//  const char* vim_buf:      The current action buffer
-//  VimActionState vim_state: Parse state for the current action buffer
-//  const char* search_buf:   The current search buffer
-//  ActiveMode mode:          The current UI mode
-//  bool search_valid:        Whether the search buffer is valid
-//  Theme* theme:             Colour theme to use
 void WidgetStatusLine(
     const char* vim_buf,
     VimActionState vim_state,

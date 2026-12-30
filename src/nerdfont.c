@@ -954,15 +954,16 @@ static const FileIconBinding kDirectoryIcons[] = {
 
 #define COUNT(table) (sizeof(table) / sizeof((table)[0]))
 
-// Searches one table for a name.
-// Args:
-//  const FileIconBinding *table:  The table to search.
-//  size_t count:                  Number of rows in the table.
-//  const char *name:              The name to look for.
-//  compare:                       strcmp, or strcasecmp to ignore case.
-//  FileIcon *icon:                Set to the match, or left alone if none.
-// Returns:
-//  bool: Whether a match was found.
+// ------------------------------------------------------------------------------------------------
+
+/// Searches one table for a name.
+///
+/// @param table      The table to search.
+/// @param count      Number of rows in the table.
+/// @param name       The name to look for.
+/// @param compare    strcmp, or strcasecmp to ignore case.
+/// @param[out] icon  Set to the match, or left alone if none.
+/// @return Whether a match was found.
 static bool FindIcon(
     const FileIconBinding* table,
     size_t count,
@@ -979,13 +980,8 @@ static bool FindIcon(
   return false;
 }
 
-// Finds the icon for a directory entry. Files match on their whole name first,
-// then their extension. Only extensions ignore case.
-// Args:
-//  const char *name:           Name of the entry, without its path.
-//  DirectoryElementType type:  Whether it is a file or a directory.
-// Returns:
-//  FileIcon: The matching icon, or a default one.
+// ------------------------------------------------------------------------------------------------
+
 FileIcon LookupFileIcon(const char* name, DirectoryElementType type) {
   FileIcon icon;
 

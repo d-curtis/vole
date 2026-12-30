@@ -1,0 +1,23 @@
+#ifndef VOLE_APP_H
+#define VOLE_APP_H
+
+#include <stdbool.h>
+
+#include "command.h"
+#include "directory.h"
+#include "theme.h"
+
+typedef enum { kModeNormal, kModeSearching, kModeHelp } ActiveMode;
+
+#define VIM_BUF_LEN 32
+typedef struct {
+  DirectoryView current_directory;
+  Theme theme;
+  char* vim_buf;  // in-progress vim command
+  VimActionState vim_state;
+  char* search_buf;
+  bool search_valid;
+  ActiveMode active_mode;
+} AppState;
+
+#endif

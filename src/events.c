@@ -2,71 +2,6 @@
 
 // ------------------------------------------------------------------------------------------------
 
-typedef struct {
-  const char* key_code;
-  VimCommandType command_type;
-} VimCommandBinding;
-
-static const VimCommandBinding kCommandBindings[] = {
-    {"j", kCommandLineDown},
-    {"k", kCommandLineUp},
-    {"G", kCommandNamedLine},
-    {"gg", kCommandFirstLine},
-    {"l", kCommandMoveRight},
-    {"h", kCommandMoveLeft},
-    {"n", kCommandNextSearch},
-    {"N", kCommandPrevSearch},
-    {"sn", kCommandSortName},
-    {"sm", kCommandSortModified},
-    {"ss", kCommandSortSize},
-    {"se", kCommandSortExtension},
-    {"sr", kCommandSortToggleReverse},
-    {"sd", kCommandSortToggleDirectoriesFirst}
-};
-
-static const size_t kCommandBindingCount = sizeof kCommandBindings / sizeof kCommandBindings[0];
-
-// ------------------------------------------------------------------------------------------------
-
-// Crawl through a command attempting to match it to a `VimCommandType` through
-// the `VimCommandBinding` table. Args:
-//  const char *command_str: The string to match with
-//  VimCommandType *command_type: Pointer to the result to populate
-//
-// Returns:
-//  kActionParseNone: Empty string
-//  kActionParsePending: command_str is partial match on >=1 entry in the LUT
-//  kActionParseComplete: command_str is a complete match
-//  kActionParseInvalid: command_str does not match any known entries in the LUT
-static VimActionState LookupCommandBinding(const char* command_str, VimCommandType* command_type) {
-  // Reset
-  *command_type = kCommandNone;
-
-  // Empty string
-  if (command_str[0] == '\0') {
-    return kActionParseNone;
-  }
-
-  // Complete match?
-  for (size_t i = 0; i < kCommandBindingCount; i++) {
-    if (strcmp(kCommandBindings[i].key_code, command_str) == 0) {
-      *command_type = kCommandBindings[i].command_type;
-      return kActionParseComplete;
-    }
-  }
-
-  // Partial match?
-  for (size_t i = 0; i < kCommandBindingCount; i++) {
-    if (strncmp(kCommandBindings[i].key_code, command_str, strlen(command_str)) == 0) {
-      return kActionParsePending;
-    }
-  }
-
-  return kActionParseInvalid;
-}
-
-// ------------------------------------------------------------------------------------------------
-
 void ApplySearch(AppState* state) {
   if (state->search_buf[0] == '\0') {
     arrfree(state->current_directory.nav.search_matches);
@@ -206,52 +141,6 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
 
     state->current_directory.sort_changed = false;
   }
-}
-
-// ------------------------------------------------------------------------------------------------
-
-// Attempt to match an in-progress vim command, such as "5j", "gg", or "sn"
-// Grammar:
-//  command = [count] keys
-//  count   = a digit 1-9, then optionally any other digits 0-9
-//  keys    = any key_code in kCommandBindings: "j" | "gg" | "sn" | etc.
-//
-// Notes:
-//  - Reads left to right, starts from the beginning on every call.
-//  - A missing count is 0.
-//  - Commands with no use for a count ignore it: "5sn" is the same as "sn".
-//
-// Args:
-//  char * vim_buf: The buffer containing an in-progress command
-//  VimCommand * command: A struct to populate
-//
-// Returns:
-//  kActionParseNone:      The buffer is empty.
-//  kActionParsePending:   Valid so far, but needs more keys
-//  kActionParseComplete:  A complete match
-//  kActionParseInvalid:   Can never become a valid command: "gx"
-VimActionState ParseVimGrammar(const char* vim_buf, VimCommand* command) {
-  if (vim_buf[0] == '0') {
-    return kActionParseInvalid;
-  }
-  const char* command_buf = vim_buf;
-
-  // Dance over any leading digits
-  command->count = 0;
-  while (isdigit(*command_buf)) {
-    command->count = MIN(command->count * 10 + (*command_buf - '0'), 99999);
-    command_buf++;
-  }
-
-  VimActionState command_parse = LookupCommandBinding(command_buf, &command->type);
-
-  if (command_parse == kActionParseNone && (command_buf != vim_buf)) {
-    // No command yet, but we did read a count, so override as pending and wait
-    // for more
-    command_parse = kActionParsePending;
-  }
-
-  return command_parse;
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -398,9 +287,6 @@ static void HandleKeyHelp(AppState* state, struct tb_event* event) {
 
 // ------------------------------------------------------------------------------------------------
 
-// Poll for events and process them, updating AppState accordingly.
-// Args:
-//  AppState *state:  Pointer to the AppState to update.
 void HandleEvents(AppState* state) {
   struct tb_event event;
   tb_poll_event(&event);

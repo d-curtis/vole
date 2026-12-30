@@ -27,6 +27,8 @@ static int SortAlphabetical(const void* a, const void* b) {
   return strcasecmp(e1->element_name, e2->element_name);
 }
 
+// ------------------------------------------------------------------------------------------------
+
 static int SortExtension(const void* a, const void* b) {
   const DirectoryElement* e1 = a;
   const DirectoryElement* e2 = b;
@@ -37,6 +39,8 @@ static int SortExtension(const void* a, const void* b) {
   return diff;
 }
 
+// ------------------------------------------------------------------------------------------------
+
 static int SortModified(const void* a, const void* b) {
   const DirectoryElement* e1 = a;
   const DirectoryElement* e2 = b;
@@ -45,6 +49,8 @@ static int SortModified(const void* a, const void* b) {
   }
   return (e1->element_stat.st_mtime < e2->element_stat.st_mtime) ? 1 : -1;
 }
+
+// ------------------------------------------------------------------------------------------------
 
 static int SortSize(const void* a, const void* b) {
   const DirectoryElement* e1 = a;
