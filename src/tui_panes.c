@@ -82,6 +82,8 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
   DirectoryElement* selected_element = &view->elements[view->selected_index];
 
   // File name over the border, if there's room for at least "╢…╟"
+  DrawBorderText(selected_element->element_name, kContentStartX, kContentEndX, points->y1, theme);
+  /*
   if (kContentEndX - kContentStartX >= 3) {
     tb_set_cell(kContentStartX, points->y1, U'╢', theme->border, theme->background_panel);
     int path_width = PrintTruncated(
@@ -101,6 +103,7 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
         theme->background_panel
     );
   }
+  */
 
   struct passwd* pwd = getpwuid(selected_element->element_stat.st_uid);  // Owner
   struct group* grp = getgrgid(selected_element->element_stat.st_gid);   // Group
