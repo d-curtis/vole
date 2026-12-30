@@ -31,7 +31,7 @@ int ParseDirectory(DirectoryView *view, const char *path) {
         // uhhhh
       }
     }
-    DirectoryElement el = {entry->d_type == DT_DIR ? kDirectory : kFile,
+    DirectoryElement el = {S_ISDIR(el_stat.st_mode) ? kDirectory : kFile,
                            strdup(entry->d_name), el_stat};
     arrput(elements, el);
   }
