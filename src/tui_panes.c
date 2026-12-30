@@ -27,14 +27,8 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
 
   // Sort mode over bottom border
   char sort_str[16];
-  int sort_str_len = SortTypeToString(sort_str, view->sort_type, view->sort_flags);
-  DrawBorderText(
-      sort_str,
-      kContentStartX,
-      kContentStartX + sort_str_len,
-      kContentStartY + kContentHeight,
-      theme
-  );
+  SortTypeToString(sort_str, view->sort_type, view->sort_flags);
+  DrawBorderText(sort_str, kContentStartX, kContentEndX, kContentStartY + kContentHeight, theme);
 
   // Figure out an array offset for windowed vertical scrolling
   int window_offset = MAX(

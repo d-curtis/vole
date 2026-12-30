@@ -8,7 +8,7 @@
 //  int *re_err:          Where to put any error from `regcomp` caller may check
 //  int re_flags:         Additional flags to pass to `regcomp`
 // Returns:
-//  Pointer to a stb_ds array containing indexes of any matching elements
+//  Pointer to a stb_ds array of SearchMatch structs
 //
 SearchMatch*
 FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, int re_flags) {
@@ -33,8 +33,8 @@ FindElementsByName(DirectoryView* view, const char* re_str, int* re_err, int re_
 
 // Find the next match after the current row, wrapping round to the first
 // Args:
-//  int *search_matches:  stb_ds array of matching indexes, in ascending order
-//  int current_index:    The row to search from (not included)
+//  SearchMatch *search_matches:  stb_ds array of matches, in ascending order
+//  int current_row:              The row to search from (not included)
 // Returns:
 //  Index of the next matching element, or -1 if there are no matches
 //
@@ -54,8 +54,8 @@ int FindNextIndex(SearchMatch* search_matches, int current_row) {
 
 // Find the previous match before the current row, wrapping round to the last
 // Args:
-//  int *search_matches:  stb_ds array of matching indexes, in ascending order
-//  int current_index:    The row to search from (not included)
+//  SearchMatch *search_matches:  stb_ds array of matching indexes, in ascending order
+//  int current_row:              The row to search from (not included)
 // Returns:
 //  Index of the next matching element, or -1 if there are no matches
 //
