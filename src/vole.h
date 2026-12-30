@@ -115,15 +115,18 @@ void FreeDirectory(DirectoryView*);
 int ParseDirectory(DirectoryView*, const char*);
 int ChangeDirectory(DirectoryView*, const char*);
 
-// ----- [ widgets.c ]
+// ----- [ tui_helpers.c ]
 int PrintTruncated(int, int, int, uintattr_t, uintattr_t, const char*, TruncateSide);
 int CountDigits(int);
 void HumanReadableSize(off_t, char*, size_t);
+int SortTypeToString(char*, SortType, SortFlags);
+void ScreenBrightness(int);
+
+// ----- [ tui_panes.c ]
 void WidgetDirectoryPane(struct widget_points*, DirectoryView*, Theme*);
 void WidgetReaderPane(struct widget_points*, DirectoryView*, Theme*);
 void WidgetStatusLine(const char*, VimActionState, const char*, ActiveMode, bool, Theme*);
 void WidgetHelpPane(struct widget_points*, Theme*);
-void ScreenBrightness(int);
 
 // ----- [ nerdfont.c ]
 FileIcon LookupFileIcon(const char*, DirectoryElementType);

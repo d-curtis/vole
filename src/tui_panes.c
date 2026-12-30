@@ -1,89 +1,12 @@
 #include "vole.h"
 
-// Prints a string, ending it with "…" if it doesn't fit.
+// ------------------------------------------------------------------------------------------------
+
+// Draw a Directory pane
 // Args:
-//  int x, y:             Position of the first character.
-//  int max_x:            Column to stop before (exclusive).
-//  uintattr_t fg, bg:    Text and background colours.
-//  const char *str:      The string to print.
-// Returns:
-//  int: The number of columns drawn.
-int PrintTruncated(
-    int x,
-    int y,
-    int max_x,
-    uintattr_t fg,
-    uintattr_t bg,
-    const char* str,
-    TruncateSide side
-) {
-  if (max_x <= x) return 0;
-
-  // No need
-  if (widget_str_width(str) <= max_x - x) return widget_print_str(x, y, max_x, fg, bg, str);
-
-  // Leave a column free for the ellipsis
-  int width;
-  if (side == kTruncateRight) {
-    width = widget_print_str(x, y, max_x - 1, fg, bg, str);
-    tb_set_cell(x + width, y, U'…', fg, bg);
-  } else {
-    width = widget_print_str(x + 1, y, max_x, fg, bg, str + MAX(0, strlen(str) - max_x + 3));
-    tb_set_cell(x, y, U'…', fg, bg);
-  }
-  return width + 1;
-}
-
-int CountDigits(int n) {
-  int count = 0;
-  if (n == 0) return 1;
-  while (n != 0) {
-    n /= 10;
-    count++;
-  }
-  return count;
-}
-
-int SortModeToString(char* buf, SortType sort_type, SortFlags sort_flags) {
-  char mode_str[5] = "";
-  switch (sort_type) {
-    case kSortName:
-      strncpy(mode_str, "A..Z", 4);
-      break;
-    case kSortExtension:
-      strncpy(mode_str, ".a.z", 4);
-      break;
-    case kSortModified:
-      strncpy(mode_str, "Time", 4);
-      break;
-    case kSortSize:
-      strncpy(mode_str, "Size", 4);
-      break;
-  }
-
-  snprintf(
-      buf,
-      14,
-      "%s (%s%s)",
-      mode_str,
-      sort_flags & kSortFlagReverse ? "↑" : " ",
-      sort_flags & kSortFlagDirectoriesFirst ? "≡" : " "
-  );
-
-  return 9;
-}
-
-void HumanReadableSize(off_t byte_size, char* buf, size_t buf_len) {
-  char units[7] = {'B', 'K', 'M', 'G', 'T', 'P', 'E'};
-  int divisions = 0;
-  double byte_size_f = (double)byte_size;
-  while (byte_size_f >= 1024 && divisions < 6) {
-    byte_size_f /= 1024;
-    divisions++;
-  }
-  snprintf(buf, buf_len, "%6.1f %c", byte_size_f, units[divisions]);
-}
-
+//  struct widget_points* widget_points:  Bounding rectangle
+//  DirectoryView* view:                  The view data to render
+//  Theme* theme:                         Colour theme to use
 void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
   // TODO make this a general helper function
   const int kContentStartX = points->x1 + 1;
@@ -126,7 +49,7 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
   if (kContentEndX - kContentStartX >= 3) {
     tb_set_cell(kContentStartX, points->y2 - 1, U'╢', theme->border, theme->background_panel);
     char sort_str[16];
-    int sort_str_len = SortModeToString(sort_str, view->sort_type, view->sort_flags);
+    int sort_str_len = SortTypeToString(sort_str, view->sort_type, view->sort_flags);
     tb_print(kContentStartX + 1, points->y2 - 1, theme->border, theme->background_panel, sort_str);
     tb_set_cell(
         kContentStartX + 1 + sort_str_len,
@@ -217,6 +140,13 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
   }
 }
 
+// ------------------------------------------------------------------------------------------------
+
+// Draw a Reader pane
+// Args:
+//  struct widget_points* widget_points:  Bounding rectangle
+//  DirectoryView* view:                  The view data to render
+//  Theme* theme:                         Colour theme to use
 void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
@@ -286,6 +216,12 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
   );
 }
 
+// ------------------------------------------------------------------------------------------------
+
+// Draw a Help reader pane
+// Args:
+//  struct widget_points* widget_points:  Bounding rectangle
+//  Theme* theme:                         Colour theme to use
 void WidgetHelpPane(struct widget_points* points, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
@@ -352,6 +288,16 @@ void WidgetHelpPane(struct widget_points* points, Theme* theme) {
   );
 }
 
+// ------------------------------------------------------------------------------------------------
+
+// Draw the status line
+// Args:
+//  const char* vim_buf:      The current action buffer
+//  VimActionState vim_state: Parse state for the current action buffer
+//  const char* search_buf:   The current search buffer
+//  ActiveMode mode:          The current UI mode
+//  bool search_valid:        Whether the search buffer is valid
+//  Theme* theme:             Colour theme to use
 void WidgetStatusLine(
     const char* vim_buf,
     VimActionState vim_state,
@@ -383,31 +329,5 @@ void WidgetStatusLine(
     case kModeHelp:
       // Dunno what we want here yet?
       break;
-  }
-}
-
-static uint32_t Darken(uint32_t src, int percent) {
-  uint32_t r = (src >> 16) & 0xff;
-  uint32_t g = (src >> 8) & 0xff;
-  uint32_t b = src & 0xff;
-  r = r * percent / 100;
-  g = g * percent / 100;
-  b = b * percent / 100;
-  return (r << 16) | (g << 8) | b;
-}
-
-void ScreenBrightness(int percent) {
-  struct tb_cell* working_cell;
-  for (int y = 0; y < tb_height(); y++) {
-    for (int x = 0; x < tb_width(); x++) {
-      tb_get_cell(x, y, 1, &working_cell);
-      tb_set_cell(
-          x,
-          y,
-          working_cell->ch,
-          Darken(working_cell->fg, percent),
-          Darken(working_cell->bg, percent)
-      );
-    }
   }
 }
