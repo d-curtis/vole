@@ -196,7 +196,7 @@ void ApplyVimCommand(AppState *state, const VimCommand *command) {
     // Apply new sort
     SortDirectoryView(&state->current_directory);
 
-    if (strlen(state->search_buf) > 0) {
+    if (arrlen(state->current_directory.search_matches) > 0) {
       // A search is active, we need to re-render the matched indexes
       ApplySearch(state);
     }
@@ -205,6 +205,7 @@ void ApplyVimCommand(AppState *state, const VimCommand *command) {
       if (state->current_directory.elements[i].element_name ==
           pre_sort_selection_name) {
         state->current_directory.selected_index = i;
+        break;
       }
     }
 
