@@ -92,6 +92,27 @@ typedef struct {
   bool sort_changed;
 } DirectoryView;
 
+// -- UI
+typedef struct {
+  int row;
+  int col_start;
+  int col_end;
+} SearchMatch;
+
+typedef struct {
+  int cursor_row;
+  int cursor_col;
+  int row_count;
+  SearchMatch* search_matches;
+} BufNav;
+
+typedef struct {
+  BufNav nav;
+  char* title;
+  char* text;
+  char** lines;
+} TextView;
+
 // -- Icons
 typedef struct {
   uint32_t glyph;   // Unicode code point, ready for tb_set_cell
