@@ -86,6 +86,10 @@ int ChangeDirectory(DirectoryView *cur_view, const char *new_dir) {
     return result;
   }
 
+  next_view.sort_type = cur_view->sort_type;
+  next_view.sort_flags = cur_view->sort_flags;
+  SortDirectoryView(&next_view);
+
   FreeDirectory(cur_view);
   *cur_view = next_view;
 
