@@ -27,10 +27,20 @@ int ParseDirectory(DirectoryView* view, const char* path) {
         // uhhhh
       }
     }
+    char element_path[PATH_MAX];
+    snprintf(
+        element_path,
+        PATH_MAX,
+        "%s%s%s",
+        real_path,
+        (strcmp(real_path, "/") == 0) ? "" : "/",
+        entry->d_name
+    );
     DirectoryElement el = {
-        S_ISDIR(el_stat.st_mode) ? kDirectory : kFile,
-        strdup(entry->d_name),
-        el_stat
+        .element_type = S_ISDIR(el_stat.st_mode) ? kDirectory : kFile,
+        .element_name = strdup(entry->d_name),
+        .full_path = strdup(element_path),
+        .element_stat = el_stat
     };
     arrput(elements, el);
   }
@@ -55,6 +65,7 @@ int ParseDirectory(DirectoryView* view, const char* path) {
 void FreeDirectory(DirectoryView* view) {
   for (int i = 0; i < arrlen(view->elements); i++) {
     free(view->elements[i].element_name);
+    free(view->elements[i].full_path);
   }
   arrfree(view->elements);
   arrfree(view->nav.search_matches);

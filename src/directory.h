@@ -26,6 +26,7 @@ typedef enum {
 typedef struct {
   DirectoryElementType element_type;
   char* element_name;
+  char* full_path;
   struct stat element_stat;
 } DirectoryElement;
 
