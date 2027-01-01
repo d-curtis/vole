@@ -9,6 +9,8 @@ SAN = -fsanitize=undefined
 # Every src/*.c is picked up automatically. Tests link against all of them except main.c.
 LIB_OBJS = $(patsubst src/%.c,build/%.o,$(filter-out src/main.c,$(wildcard src/*.c)))
 
+TARGET := vl
+
 all: build/vl
 
 run: build/vl
@@ -34,6 +36,13 @@ build:
 
 clean:
 	rm -rf build
+
+attach:
+	@if [ "$$(uname)" == "Darwin" ]; then \
+		lldb --attach-name $(TARGET); \
+	else \
+		gdb -p $$(pidof $(TARGET)); \
+	fi
 
 .PHONY: all run test clean
 
