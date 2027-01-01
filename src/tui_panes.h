@@ -8,6 +8,7 @@
 #include "app.h"
 #include "command.h"
 #include "directory.h"
+#include "text_view.h"
 #include "theme.h"
 
 // ------------------------------------------------------------------------------------------------
@@ -26,7 +27,7 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
 /// @param points  Bounding rectangle
 /// @param view    The view data to render
 /// @param theme   Colour theme to use
-void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* theme);
+void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme);
 
 // ------------------------------------------------------------------------------------------------
 

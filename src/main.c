@@ -17,7 +17,7 @@ void DrawTui(AppState* state) {
   struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0, tb_height() - 1};
   struct widget_points kReaderPoints = {tb_width() / 2, tb_width(), 0, tb_height() - 1};
   WidgetDirectoryPane(&kDirectoryPoints, &state->current_directory, &state->theme);
-  WidgetReaderPane(&kReaderPoints, &state->current_directory, &state->theme);
+  WidgetReaderPane(&kReaderPoints, &state->file_preview, &state->theme);
 
   if (state->active_mode == kModeHelp) {
     ScreenBrightness(75);
@@ -48,6 +48,8 @@ int main(int argc, char* argv[]) {
     return err;
   }
 
+  TextView file_preview = {0};
+
   char vim_buf[VIM_BUF_LEN] = "";
   VimActionState vim_state = kActionParseNone;
   char search_buf[VIM_BUF_LEN] = "";
@@ -56,6 +58,7 @@ int main(int argc, char* argv[]) {
 
   AppState state = {
       .current_directory = view,
+      .file_preview = file_preview,
       .theme = theme,
       .vim_buf = vim_buf,
       .vim_state = vim_state,

@@ -48,8 +48,22 @@ static void ApplySort(AppState* state) {
 
 // ------------------------------------------------------------------------------------------------
 
+void ApplyFilePreview(AppState* state) {
+  TextParseResult result = TextViewFromFile(
+      &state->file_preview,
+      &state->current_directory.elements[state->current_directory.nav.cursor_row]
+  );
+  if (result == kTextParsedErr) {
+    // TODO: Create a dummy TextView with a message & the result from errno?
+  }
+}
+
+// ------------------------------------------------------------------------------------------------
+
 void ApplyVimCommand(AppState* state, const VimCommand* command) {
   if (ApplyNavCommand(&state->current_directory.nav, command)) {
+    // Update the preview pane
+    ApplyFilePreview(state);
     return;
   }
 
@@ -105,6 +119,9 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
   if (state->current_directory.sort_changed) {
     ApplySort(state);
   }
+
+  // Update the preview pane
+  ApplyFilePreview(state);
 }
 
 // ------------------------------------------------------------------------------------------------

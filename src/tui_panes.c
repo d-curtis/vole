@@ -48,12 +48,11 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
 
 // ------------------------------------------------------------------------------------------------
 
-void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
+void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
   const int kContentStartY = points->y1 + 1;
   const int kContentHeight = points->y2 - points->y1 - 2;
-  DirectoryElement* selected_element = &view->elements[view->nav.cursor_row];
 
   border_redraw(points, theme->border, theme->background_panel);
 
@@ -64,38 +63,32 @@ void WidgetReaderPane(struct widget_points* points, DirectoryView* view, Theme* 
     }
   }
 
+  if (view == NULL) {
+    widget_print_str(
+        kContentStartX,
+        kContentStartY + 1,
+        kContentEndX,
+        theme->text,
+        theme->background_panel,
+        "TextView not initialised"
+    );
+    return;
+  }
+
   // File name over the border
-  DrawBorderText(selected_element->element_name, kContentStartX, kContentEndX, points->y1, theme);
+  DrawBorderText(view->title, kContentStartX, kContentEndX, points->y1, theme);
 
-  struct passwd* pwd = getpwuid(selected_element->element_stat.st_uid);  // Owner
-  struct group* grp = getgrgid(selected_element->element_stat.st_gid);   // Group
-  char mode_str[16];
-  strmode(selected_element->element_stat.st_mode, mode_str);
-
-  widget_print_str(
-      kContentStartX,
-      kContentStartY,
-      kContentEndX,
-      theme->text,
-      theme->background_panel,
-      mode_str
-  );
-  widget_print_str(
-      kContentStartX,
-      kContentStartY + 1,
-      kContentEndX,
-      theme->text,
-      theme->background_panel,
-      pwd->pw_name
-  );
-  widget_print_str(
-      kContentStartX,
-      kContentStartY + 2,
-      kContentEndX,
-      theme->text,
-      theme->background_panel,
-      grp->gr_name
-  );
+  // Quick proof of concept, just print the first few lines without a nav
+  for (int i = 0; i < kContentHeight && i < arrlen(view->lines) - 1; i++) {
+    widget_print_str(
+        kContentStartX,
+        kContentStartY + i,
+        kContentEndX,
+        theme->text,
+        theme->background_panel,
+        view->lines[i]
+    );
+  }
 }
 
 // ------------------------------------------------------------------------------------------------

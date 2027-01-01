@@ -5,6 +5,7 @@
 
 #include "command.h"
 #include "directory.h"
+#include "text_view.h"
 #include "theme.h"
 
 typedef enum { kModeNormal, kModeSearching, kModeHelp } ActiveMode;
@@ -12,6 +13,7 @@ typedef enum { kModeNormal, kModeSearching, kModeHelp } ActiveMode;
 #define VIM_BUF_LEN 32
 typedef struct {
   DirectoryView current_directory;
+  TextView file_preview;
   Theme theme;
   char* vim_buf;  // in-progress vim command
   VimActionState vim_state;
