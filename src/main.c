@@ -20,11 +20,11 @@ void UpdateFilePreview(AppState* state) {
   );
 
   // ...And render the new view
-  TextParseResult result = TextViewFromFile(
+  FileReadResult result = TextViewFromFile(
       &state->file_preview,
       &state->current_directory.elements[state->current_directory.nav.cursor_row]
   );
-  if (result == kTextParsedErr) {
+  if (result == kFileReadErr) {
     // TODO: Create a dummy TextView with a message & the result from errno?
   }
 }

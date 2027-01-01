@@ -19,14 +19,14 @@ typedef struct {
 } TextView;
 
 typedef enum {
-  kTextParsedOK,
-  kTextParsedErr,
-} TextParseResult;
+  kFileReadOK,
+  kFileReadErr,
+} FileReadResult;
 
 // ------------------------------------------------------------------------------------------------
 
 void FreeTextView(TextView* view);
 void TextViewFromString(TextView* view, char* str, char* title);
-TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element);
+FileReadResult TextViewFromFile(TextView* view, DirectoryElement* element);
 
 #endif
