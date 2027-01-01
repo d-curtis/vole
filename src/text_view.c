@@ -43,4 +43,27 @@ void TextViewFromString(TextView* view, char* str, char* title) {
 
 // ------------------------------------------------------------------------------------------------
 
-TextParseResult TextViewFromFile(TextView* view, DirectoryElement element) {}
+TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element) {
+  FreeTextView(view);
+  if (!S_ISREG(element->element_stat.st_mode)) {
+    errno = EINVAL;
+    return kTextParsedErr;
+  }
+  FILE* file = fopen(element->full_path, "r");
+  if (file == NULL) {
+    // errno set by fopen
+    return kTextParsedErr;
+  }
+
+  // Allocate & read up to TEXTVIEW_MAX_SIZE into a string
+  char* buf = malloc(TEXTVIEW_MAX_SIZE + 1);
+  size_t n = fread(buf, 1, TEXTVIEW_MAX_SIZE + 1, file);
+  fclose(file);
+  buf[n] = '\0';
+
+  // Load it into the TextView
+  TextViewFromString(view, buf, element->element_name);
+  return kTextParsedOK;
+}
+
+// ------------------------------------------------------------------------------------------------

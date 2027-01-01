@@ -6,6 +6,8 @@
 
 // ------------------------------------------------------------------------------------------------
 
+#define TEXTVIEW_MAX_SIZE 65536  // 64 KiB
+
 typedef struct {
   BufNav nav;
   char* title;
@@ -15,16 +17,13 @@ typedef struct {
 
 typedef enum {
   kTextParsedOK,
-  kTextErrBinary,
-  kTextErrPermission,
-  kTextErrTooBig,
-  kTextErrNotRegularFile,
+  kTextParsedErr,
 } TextParseResult;
 
 // ------------------------------------------------------------------------------------------------
 
 void FreeTextView(TextView* view);
 void TextViewFromString(TextView* view, char* str, char* title);
-TextParseResult TextViewFromFile(TextView* view, DirectoryElement element);
+TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element);
 
 #endif
