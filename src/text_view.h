@@ -1,6 +1,8 @@
 #ifndef VOLE_TEXT_VIEW_H
 #define VOLE_TEXT_VIEW_H
 
+#include <errno.h>
+
 #include "directory.h"
 #include "nav.h"
 
@@ -13,6 +15,7 @@ typedef struct {
   char* title;
   char* text;
   char** lines;
+  errno_t err;
 } TextView;
 
 typedef enum {

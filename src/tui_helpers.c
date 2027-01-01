@@ -18,11 +18,13 @@ int PrintTruncated(
 
   // Leave a column free for the ellipsis
   int width;
+  const int kSpace = max_x - x - 1;  // Columns left after ellipsis
+  const int kSkip = (int)strlen(str) - kSpace;
   if (side == kTruncateRight) {
     width = widget_print_str(x, y, max_x - 1, fg, bg, str);
     tb_set_cell(x + width, y, U'…', fg, bg);
   } else {
-    width = widget_print_str(x + 1, y, max_x, fg, bg, str + MAX(0, strlen(str) - max_x + 3));
+    width = widget_print_str(x + 1, y, max_x, fg, bg, str + MAX(0, kSkip));
     tb_set_cell(x, y, U'…', fg, bg);
   }
   return width + 1;

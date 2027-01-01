@@ -39,11 +39,12 @@ void TextViewFromString(TextView* view, char* str, char* title) {
   view->title = title_dup;
   view->lines = lines;
   view->nav = nav;
+  view->err = 0;
 }
 
 // ------------------------------------------------------------------------------------------------
 
-// Caller muist free the result. NULL on failure.
+// Caller must free the result. NULL on failure.
 static char* ReadFileBytes(const char* path, size_t limit, size_t* out_len) {
   FILE* file = fopen(path, "r");
   if (file == NULL) {
@@ -62,14 +63,14 @@ static char* ReadFileBytes(const char* path, size_t limit, size_t* out_len) {
 TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element) {
   FreeTextView(view);
   if (!S_ISREG(element->element_stat.st_mode)) {
-    errno = EINVAL;
+    view->err = S_ISDIR(element->element_stat.st_mode) ? EISDIR : EINVAL;
     return kTextParsedErr;
   }
 
   size_t file_len;
   char* file_content = ReadFileBytes(element->full_path, TEXTVIEW_MAX_SIZE, &file_len);
   if (file_content == NULL) {
-    // errno set by fopen
+    view->err = errno;  // Set by fopen
     return kTextParsedErr;
   }
 
@@ -78,6 +79,7 @@ TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element) {
 
   // Load it into the TextView
   TextViewFromString(view, file_content, element->element_name);
+
   return kTextParsedOK;
 }
 

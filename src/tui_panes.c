@@ -64,13 +64,23 @@ void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme
   }
 
   if (view->title == NULL) {
+    char err_msg[64];
+    snprintf(err_msg, 64, "TextView not initialised: [%d]", view->err);
+    widget_print_str(
+        kContentStartX,
+        kContentStartY,
+        kContentEndX,
+        theme->text,
+        theme->background_panel,
+        err_msg
+    );
     widget_print_str(
         kContentStartX,
         kContentStartY + 1,
         kContentEndX,
         theme->text,
         theme->background_panel,
-        "TextView not initialised"
+        strerror(view->err)
     );
     return;
   }
