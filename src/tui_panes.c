@@ -64,24 +64,29 @@ void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme
   }
 
   if (view->title == NULL) {
-    char err_msg[64];
-    snprintf(err_msg, 64, "TextView not initialised: [%d]", view->err);
+    char err_title[32];
+    snprintf(err_title, 32, "TextView not loaded: [%d]", view->err);
+    const char* err_msg = strerror(view->err);
+
+    const int kSpaceX = kContentEndX - kContentStartX;
+
     widget_print_str(
-        kContentStartX,
-        kContentStartY,
+        kContentStartX + widget_pad_center(widget_str_width(err_title), kSpaceX),
+        kContentStartY + kContentHeight / 2 - 1,
         kContentEndX,
         theme->text,
+        theme->background_panel,
+        err_title
+    );
+    widget_print_str(
+        kContentStartX + widget_pad_center(widget_str_width(err_msg), kSpaceX),
+        kContentStartY + kContentHeight / 2,
+        kContentEndX,
+        theme->error,
         theme->background_panel,
         err_msg
     );
-    widget_print_str(
-        kContentStartX,
-        kContentStartY + 1,
-        kContentEndX,
-        theme->text,
-        theme->background_panel,
-        strerror(view->err)
-    );
+
     return;
   }
 

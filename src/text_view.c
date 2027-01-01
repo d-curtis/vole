@@ -74,7 +74,15 @@ TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element) {
     return kTextParsedErr;
   }
 
-  // Terminate as string
+  // Replace any '\0' in the file with '.' to show binary file file_content
+  // TODO: (interpreted as utf-8... for now... hexdump formatter?)
+  for (size_t i = 0; i < file_len; i++) {
+    if (file_content[i] == '\0') {
+      file_content[i] = '.';
+    }
+  }
+
+  // Add our own terminator at the end
   file_content[file_len] = '\0';
 
   // Load it into the TextView

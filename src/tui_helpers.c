@@ -179,7 +179,7 @@ void DrawDirectoryElementRow(
       lineno_fg = theme->match_background;
       elem_bg = theme->match_background;
       break;
-    case 0b00:  // !selected, !match
+    default:  // !selected, !match
       elem_fg = theme->text;
       lineno_fg = theme->text_muted;
       elem_bg = theme->background_panel;
