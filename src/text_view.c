@@ -43,26 +43,41 @@ void TextViewFromString(TextView* view, char* str, char* title) {
 
 // ------------------------------------------------------------------------------------------------
 
+// Caller muist free the result. NULL on failure.
+static char* ReadFileBytes(const char* path, size_t limit, size_t* out_len) {
+  FILE* file = fopen(path, "r");
+  if (file == NULL) {
+    // errno set by fopen
+    return NULL;
+  }
+  // Allocate & read up to TEXTVIEW_MAX_SIZE
+  char* buf = malloc(limit + 1);
+  *out_len = fread(buf, 1, limit, file);
+  fclose(file);
+  return buf;
+}
+
+// ------------------------------------------------------------------------------------------------
+
 TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element) {
   FreeTextView(view);
   if (!S_ISREG(element->element_stat.st_mode)) {
     errno = EINVAL;
     return kTextParsedErr;
   }
-  FILE* file = fopen(element->full_path, "r");
-  if (file == NULL) {
+
+  size_t file_len;
+  char* file_content = ReadFileBytes(element->full_path, TEXTVIEW_MAX_SIZE, &file_len);
+  if (file_content == NULL) {
     // errno set by fopen
     return kTextParsedErr;
   }
 
-  // Allocate & read up to TEXTVIEW_MAX_SIZE into a string
-  char* buf = malloc(TEXTVIEW_MAX_SIZE + 1);
-  size_t n = fread(buf, 1, TEXTVIEW_MAX_SIZE, file);
-  fclose(file);
-  buf[n] = '\0';
+  // Terminate as string
+  file_content[file_len] = '\0';
 
   // Load it into the TextView
-  TextViewFromString(view, buf, element->element_name);
+  TextViewFromString(view, file_content, element->element_name);
   return kTextParsedOK;
 }
 
