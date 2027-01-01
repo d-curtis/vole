@@ -92,17 +92,8 @@ int ChangeDirectory(DirectoryView* cur_view, const char* new_dir) {
   SortDirectoryView(&next_view);
 
   // Set the cursor to the directory we came from when moving up in the tree
-  char tmp_abs_path[PATH_MAX];
   for (int i = 0; i < arrlen(next_view.elements); i++) {
-    snprintf(
-        tmp_abs_path,
-        PATH_MAX,
-        "%s%s%s",
-        next_view.directory_name,
-        (strcmp(next_view.directory_name, "/") == 0) ? "" : "/",
-        next_view.elements[i].element_name
-    );
-    if (strcmp(tmp_abs_path, cur_view->directory_name) == 0) {
+    if (strcmp(next_view.elements[i].full_path, cur_view->directory_name) == 0) {
       next_view.nav.cursor_row = i;
       break;
     }
