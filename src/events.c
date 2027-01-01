@@ -1,5 +1,13 @@
 #include "vole.h"
 
+static void VlShutdown(AppState* state) {
+  tb_shutdown();
+  FreeTextView(&state->file_preview);
+  FreeDirectory(&state->current_directory);
+  free(state->last_full_path);
+  exit(0);
+}
+
 // ------------------------------------------------------------------------------------------------
 
 void ApplySearch(AppState* state) {
@@ -48,22 +56,8 @@ static void ApplySort(AppState* state) {
 
 // ------------------------------------------------------------------------------------------------
 
-void ApplyFilePreview(AppState* state) {
-  TextParseResult result = TextViewFromFile(
-      &state->file_preview,
-      &state->current_directory.elements[state->current_directory.nav.cursor_row]
-  );
-  if (result == kTextParsedErr) {
-    // TODO: Create a dummy TextView with a message & the result from errno?
-  }
-}
-
-// ------------------------------------------------------------------------------------------------
-
 void ApplyVimCommand(AppState* state, const VimCommand* command) {
   if (ApplyNavCommand(&state->current_directory.nav, command)) {
-    // Update the preview pane
-    ApplyFilePreview(state);
     return;
   }
 
@@ -119,9 +113,6 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
   if (state->current_directory.sort_changed) {
     ApplySort(state);
   }
-
-  // Update the preview pane
-  ApplyFilePreview(state);
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -131,9 +122,8 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
   VimCommand tmp_command = {0};
   switch (event->ch) {
     case 'q':
-      tb_shutdown();
-      FreeDirectory(&state->current_directory);
-      exit(0);
+      VlShutdown(state);
+      break;
 
     case '/':
       state->vim_buf[0] = '\0';

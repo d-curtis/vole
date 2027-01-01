@@ -57,7 +57,7 @@ TextParseResult TextViewFromFile(TextView* view, DirectoryElement* element) {
 
   // Allocate & read up to TEXTVIEW_MAX_SIZE into a string
   char* buf = malloc(TEXTVIEW_MAX_SIZE + 1);
-  size_t n = fread(buf, 1, TEXTVIEW_MAX_SIZE + 1, file);
+  size_t n = fread(buf, 1, TEXTVIEW_MAX_SIZE, file);
   fclose(file);
   buf[n] = '\0';
 

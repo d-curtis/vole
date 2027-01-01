@@ -14,6 +14,7 @@ typedef enum { kModeNormal, kModeSearching, kModeHelp } ActiveMode;
 typedef struct {
   DirectoryView current_directory;
   TextView file_preview;
+  char* last_full_path;
   Theme theme;
   char* vim_buf;  // in-progress vim command
   VimActionState vim_state;

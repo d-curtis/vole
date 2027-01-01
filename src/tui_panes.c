@@ -63,7 +63,7 @@ void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme
     }
   }
 
-  if (view == NULL) {
+  if (view->title == NULL) {
     widget_print_str(
         kContentStartX,
         kContentStartY + 1,
@@ -79,7 +79,7 @@ void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme
   DrawBorderText(view->title, kContentStartX, kContentEndX, points->y1, theme);
 
   // Quick proof of concept, just print the first few lines without a nav
-  for (int i = 0; i < kContentHeight && i < arrlen(view->lines) - 1; i++) {
+  for (int i = 0; i < kContentHeight && i < arrlen(view->lines); i++) {
     widget_print_str(
         kContentStartX,
         kContentStartY + i,

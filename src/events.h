@@ -12,11 +12,6 @@ void ApplySearch(AppState* state);
 
 // ------------------------------------------------------------------------------------------------
 
-/// Update AppState's file preview TextView with the currently selected DirectoryElement
-///
-/// @param[in, out] state   The AppState to update.
-void ApplyFilePreview(AppState* state);
-
 /// Dispatch a VimCommand into its implementation
 ///
 /// @param[in, out] state   The current AppState
