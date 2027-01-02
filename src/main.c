@@ -4,22 +4,15 @@
 
 void UpdateFilePreview(AppState* state) {
   // Skip if path was set, but nothing changed
-  if (state->last_full_path != NULL &&
+  if (state->file_preview.last_full_path != NULL &&
       strcmp(
-          state->last_full_path,
+          state->file_preview.last_full_path,
           state->current_directory.elements[state->current_directory.nav.cursor_row].full_path
       ) == 0) {
     return;
   }
 
-  // It did change since last frame, so cache the new path for next time
-  free(state->last_full_path);
-  state->last_full_path = strndup(
-      state->current_directory.elements[state->current_directory.nav.cursor_row].full_path,
-      PATH_MAX
-  );
-
-  // ...And render the new view
+  // The model has changed since the last frame, so render it
   FileReadResult result = TextViewFromFile(
       &state->file_preview,
       &state->current_directory.elements[state->current_directory.nav.cursor_row]
@@ -84,12 +77,10 @@ int main(int argc, char* argv[]) {
   char search_buf[VIM_BUF_LEN] = "";
   ActiveMode active_mode = kModeNormal;
   bool search_valid = true;
-  char* last_full_path = NULL;
 
   AppState state = {
       .current_directory = view,
       .file_preview = file_preview,
-      .last_full_path = last_full_path,
       .theme = theme,
       .vim_buf = vim_buf,
       .vim_state = vim_state,

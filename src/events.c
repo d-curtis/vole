@@ -4,7 +4,6 @@ static void VlShutdown(AppState* state) {
   tb_shutdown();
   FreeTextView(&state->file_preview);
   FreeDirectory(&state->current_directory);
-  free(state->last_full_path);
   exit(0);
 }
 

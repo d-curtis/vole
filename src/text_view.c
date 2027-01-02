@@ -7,6 +7,7 @@ void FreeTextView(TextView* view) {
   arrfree(view->lines);
   free(view->text);
   free(view->title);
+  free(view->last_full_path);
   arrfree(view->nav.search_matches);
   *view = (TextView){0};
 }
@@ -106,6 +107,7 @@ static void EnsureBytesWontBreakEverything(char* buf, size_t len) {
 
 FileReadResult TextViewFromFile(TextView* view, DirectoryElement* element) {
   FreeTextView(view);
+  view->last_full_path = strdup(element->full_path);
   if (!S_ISREG(element->element_stat.st_mode)) {
     view->err = S_ISDIR(element->element_stat.st_mode) ? EISDIR : EINVAL;
     return kFileReadErr;
