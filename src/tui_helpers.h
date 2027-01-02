@@ -4,10 +4,10 @@
 #include <stddef.h>
 #include <sys/types.h>
 #include <termbox2.h>
+#include <widgets.h>
 
 #include "directory.h"
 #include "theme.h"
-#include "vole.h"
 
 typedef enum { kTruncateLeft, kTruncateRight } TruncateSide;
 

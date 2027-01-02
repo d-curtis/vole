@@ -2,12 +2,7 @@
 
 // ------------------------------------------------------------------------------------------------
 
-void WidgetDirectoryPane(
-    struct widget_points* points,
-    DirectoryView* view,
-    bool focused,
-    Theme* theme
-) {
+void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
   const int kContentStartY = points->y1 + 1;
@@ -53,7 +48,7 @@ void WidgetDirectoryPane(
 
 // ------------------------------------------------------------------------------------------------
 
-void WidgetReaderPane(struct widget_points* points, TextView* view, bool focused, Theme* theme) {
+void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
   const int kContentStartY = points->y1 + 1;
@@ -194,9 +189,19 @@ void WidgetStatusLine(
     tb_set_cell(x, tb_height() - 1, ' ', theme->status_text, theme->status_background);
   }
 
+  // Select colour for the vim prompt
+  uint32_t prompt_fg;
+  switch (vim_state) {
+    case kActionParsePending:
+      prompt_fg = theme->accent;
+      break;
+    default:
+      prompt_fg = theme->text_muted;
+  }
+
   switch (mode) {
     case kModeNormal:
-      tb_set_cell(0, tb_height() - 1, '>', theme->status_text, theme->status_background);
+      tb_set_cell(0, tb_height() - 1, '>', prompt_fg, theme->status_background);
       tb_print(1, tb_height() - 1, theme->status_text, theme->status_background, vim_buf);
       break;
     case kModeSearching:

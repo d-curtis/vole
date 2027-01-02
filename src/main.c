@@ -1,4 +1,3 @@
-#include "app.h"
 #include "vole.h"
 
 // ------------------------------------------------------------------------------------------------
@@ -39,18 +38,8 @@ void DrawTui(AppState* state) {
 
   struct widget_points kDirectoryPoints = {0, tb_width() / 2, 0, tb_height() - 1};
   struct widget_points kReaderPoints = {tb_width() / 2, tb_width(), 0, tb_height() - 1};
-  WidgetDirectoryPane(
-      &kDirectoryPoints,
-      &state->current_directory,
-      state->pane_focus == kFocusDirectory,
-      &state->theme
-  );
-  WidgetReaderPane(
-      &kReaderPoints,
-      &state->file_preview,
-      state->pane_focus == kFocusPreview,
-      &state->theme
-  );
+  WidgetDirectoryPane(&kDirectoryPoints, &state->current_directory, &state->theme);
+  WidgetReaderPane(&kReaderPoints, &state->file_preview, &state->theme);
 
   // Dimming
   if (state->pane_focus == kFocusDirectory) {

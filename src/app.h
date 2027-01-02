@@ -18,8 +18,8 @@ typedef struct {
   Theme theme;
   char* vim_buf;  // in-progress vim command
   VimActionState vim_state;
-  char* search_buf;
-  bool search_valid;
+  char* search_buf;   // TODO: Move this into views
+  bool search_valid;  // ...
   ActiveMode active_mode;
   PaneFocus pane_focus;
 } AppState;

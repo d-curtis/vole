@@ -1,4 +1,3 @@
-#include "app.h"
 #include "vole.h"
 
 // ------------------------------------------------------------------------------------------------
@@ -24,8 +23,13 @@ static BufNav* FocusedNav(AppState* state) {
 // ------------------------------------------------------------------------------------------------
 
 void ApplySearch(AppState* state) {
+  if (state->pane_focus == kFocusPreview) {
+    return;  // TODO: Write a preview-pane search function equivalent to FindElementsByName
+  }
+
+  BufNav* nav = FocusedNav(state);
   if (state->search_buf[0] == '\0') {
-    arrfree(state->current_directory.nav.search_matches);
+    arrfree(nav->search_matches);
     state->search_valid = true;
     return;
   }
@@ -37,8 +41,8 @@ void ApplySearch(AppState* state) {
     state->search_valid = false;
   } else {
     state->search_valid = true;
-    arrfree(state->current_directory.nav.search_matches);
-    state->current_directory.nav.search_matches = re_matches;
+    arrfree(nav->search_matches);
+    nav->search_matches = re_matches;
   }
 }
 
@@ -69,11 +73,7 @@ static void ApplySort(AppState* state) {
 
 // ------------------------------------------------------------------------------------------------
 
-void ApplyVimCommand(AppState* state, const VimCommand* command) {
-  if (ApplyNavCommand(FocusedNav(state), command)) {
-    return;
-  }
-
+static void ApplyVimCommandDirectoryFocus(AppState* state, const VimCommand* command) {
   switch (command->type) {
     case kCommandMoveLeft:
       ChangeDirectory(&state->current_directory, "..");
@@ -130,9 +130,30 @@ void ApplyVimCommand(AppState* state, const VimCommand* command) {
 
 // ------------------------------------------------------------------------------------------------
 
+static void ApplyVimCommandPreview(AppState* state, const VimCommand* command) {}
+
+// ------------------------------------------------------------------------------------------------
+
+void ApplyVimCommand(AppState* state, const VimCommand* command) {
+  if (ApplyNavCommand(FocusedNav(state), command)) {
+    return;
+  }
+  switch (state->pane_focus) {
+    case kFocusDirectory:
+      ApplyVimCommandDirectoryFocus(state, command);
+      break;
+    case kFocusPreview:
+      ApplyVimCommandPreview(state, command);
+      break;
+  }
+}
+
+// ------------------------------------------------------------------------------------------------
+
 static void HandleKeyNormal(AppState* state, struct tb_event* event) {
   size_t vim_buf_len = strlen(state->vim_buf);
   VimCommand tmp_command = {0};
+  BufNav* nav = FocusedNav(state);
   switch (event->ch) {
     case 'q':
       VlShutdown(state);
@@ -142,7 +163,7 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
       state->vim_buf[0] = '\0';
       state->search_buf[0] = '\0';
       state->active_mode = kModeSearching;
-      arrfree(state->current_directory.nav.search_matches);
+      arrfree(nav->search_matches);
       break;
 
     case '?':
@@ -161,13 +182,13 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
         case TB_KEY_CTRL_D:
           tmp_command.count = 10;
           tmp_command.type = kCommandLineDown;
-          ApplyNavCommand(FocusedNav(state), &tmp_command);
+          ApplyNavCommand(nav, &tmp_command);
           break;
 
         case TB_KEY_CTRL_U:
           tmp_command.count = 10;
           tmp_command.type = kCommandLineUp;
-          ApplyNavCommand(FocusedNav(state), &tmp_command);
+          ApplyNavCommand(nav, &tmp_command);
           break;
 
         case TB_KEY_ESC:
@@ -175,7 +196,7 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
           state->vim_buf[0] = '\0';
           state->active_mode = kModeNormal;
           // Reset search
-          arrfree(state->current_directory.nav.search_matches);
+          arrfree(nav->search_matches);
           break;
       }
       break;
@@ -212,11 +233,12 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
 
 static void HandleKeySearching(AppState* state, struct tb_event* event) {
   size_t search_buf_len = strlen(state->search_buf);
+  BufNav* nav = FocusedNav(state);
   switch (event->key) {
     case TB_KEY_ESC:
       // Reset vim command
       state->active_mode = kModeNormal;
-      arrfree(state->current_directory.nav.search_matches);
+      arrfree(nav->search_matches);
       state->search_buf[0] = '\0';
       break;
 
@@ -230,18 +252,15 @@ static void HandleKeySearching(AppState* state, struct tb_event* event) {
       break;
 
     case TB_KEY_ENTER: {
-      int next_index = FindNextIndex(
-          state->current_directory.nav.search_matches,
-          state->current_directory.nav.cursor_row
-      );
+      int next_index = FindNextIndex(nav->search_matches, nav->cursor_row);
       if (!state->search_valid) {
         // Clear highlights
-        arrfree(state->current_directory.nav.search_matches);
+        arrfree(nav->search_matches);
         // Don't jump
         next_index = -1;
       }
       if (next_index >= 0) {
-        state->current_directory.nav.cursor_row = next_index;
+        nav->cursor_row = next_index;
       }
       // Return to normal mode, then use n/N to cycle.
       state->active_mode = kModeNormal;

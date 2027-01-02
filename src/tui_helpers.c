@@ -177,7 +177,7 @@ void DrawDirectoryElementRow(
     case 0b01:  // !selected, match
       elem_fg = theme->match_text;
       lineno_fg = theme->match_background;
-      elem_bg = theme->accent;
+      elem_bg = theme->match_background;
       break;
     default:  // !selected, !match
       elem_fg = theme->text;
