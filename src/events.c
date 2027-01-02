@@ -1,10 +1,24 @@
+#include "app.h"
 #include "vole.h"
+
+// ------------------------------------------------------------------------------------------------
 
 static void VlShutdown(AppState* state) {
   tb_shutdown();
   FreeTextView(&state->file_preview);
   FreeDirectory(&state->current_directory);
   exit(0);
+}
+
+// ------------------------------------------------------------------------------------------------
+
+static BufNav* FocusedNav(AppState* state) {
+  switch (state->pane_focus) {
+    case kFocusDirectory:
+      return &state->current_directory.nav;
+    case kFocusPreview:
+      return &state->file_preview.nav;
+  }
 }
 
 // ------------------------------------------------------------------------------------------------
@@ -56,7 +70,7 @@ static void ApplySort(AppState* state) {
 // ------------------------------------------------------------------------------------------------
 
 void ApplyVimCommand(AppState* state, const VimCommand* command) {
-  if (ApplyNavCommand(&state->current_directory.nav, command)) {
+  if (ApplyNavCommand(FocusedNav(state), command)) {
     return;
   }
 
@@ -138,16 +152,22 @@ static void HandleKeyNormal(AppState* state, struct tb_event* event) {
     case 0:
       // No event.ch, it's a special key
       switch (event->key) {
+        case TB_KEY_TAB:
+          state->pane_focus =
+              (state->pane_focus == kFocusDirectory) ? kFocusPreview : kFocusDirectory;
+          state->vim_buf[0] = '\0';
+          break;
+
         case TB_KEY_CTRL_D:
           tmp_command.count = 10;
           tmp_command.type = kCommandLineDown;
-          ApplyNavCommand(&state->current_directory.nav, &tmp_command);
+          ApplyNavCommand(FocusedNav(state), &tmp_command);
           break;
 
         case TB_KEY_CTRL_U:
           tmp_command.count = 10;
           tmp_command.type = kCommandLineUp;
-          ApplyNavCommand(&state->current_directory.nav, &tmp_command);
+          ApplyNavCommand(FocusedNav(state), &tmp_command);
           break;
 
         case TB_KEY_ESC:

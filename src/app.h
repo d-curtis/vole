@@ -9,6 +9,7 @@
 #include "theme.h"
 
 typedef enum { kModeNormal, kModeSearching, kModeHelp } ActiveMode;
+typedef enum { kFocusDirectory, kFocusPreview } PaneFocus;
 
 #define VIM_BUF_LEN 32
 typedef struct {
@@ -20,6 +21,7 @@ typedef struct {
   char* search_buf;
   bool search_valid;
   ActiveMode active_mode;
+  PaneFocus pane_focus;
 } AppState;
 
 #endif

@@ -7,6 +7,7 @@
 
 #include "directory.h"
 #include "theme.h"
+#include "vole.h"
 
 typedef enum { kTruncateLeft, kTruncateRight } TruncateSide;
 
@@ -63,8 +64,9 @@ int SortTypeToString(char* buf, SortType sort_type, SortFlags sort_flags);
 
 /// Adjust the overall brightness of the current display buffer
 ///
+/// @param area     Bounding rectangle to apply
 /// @param percent  Percentage of output lightness
-void ScreenBrightness(int percent);
+void SetBrightness(struct widget_points* area, int percent);
 
 // ------------------------------------------------------------------------------------------------
 
@@ -86,6 +88,7 @@ void DrawBorderText(const char* text, int start_x, int end_x, int y, Theme* them
 /// @param start_x      Starting X position
 /// @param end_x        Ending X position
 /// @param y            Y position
+/// @param focused      If pane has focus, don't draw the row highlight
 /// @param theme        Theme to use for colours
 void DrawDirectoryElementRow(
     DirectoryView* view,

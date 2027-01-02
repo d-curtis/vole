@@ -2,7 +2,12 @@
 
 // ------------------------------------------------------------------------------------------------
 
-void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Theme* theme) {
+void WidgetDirectoryPane(
+    struct widget_points* points,
+    DirectoryView* view,
+    bool focused,
+    Theme* theme
+) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
   const int kContentStartY = points->y1 + 1;
@@ -48,7 +53,7 @@ void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Them
 
 // ------------------------------------------------------------------------------------------------
 
-void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme) {
+void WidgetReaderPane(struct widget_points* points, TextView* view, bool focused, Theme* theme) {
   const int kContentStartX = points->x1 + 1;
   const int kContentEndX = points->x2 - 1;  // exclusive
   const int kContentStartY = points->y1 + 1;

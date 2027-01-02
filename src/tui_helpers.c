@@ -103,10 +103,10 @@ static uint32_t Darken(uint32_t src, int percent) {
 
 // ------------------------------------------------------------------------------------------------
 
-void ScreenBrightness(int percent) {
+void SetBrightness(struct widget_points* area, int percent) {
   struct tb_cell* working_cell;
-  for (int y = 0; y < tb_height(); y++) {
-    for (int x = 0; x < tb_width(); x++) {
+  for (int y = area->y1; y < area->y2; y++) {
+    for (int x = area->x1; x < area->x2; x++) {
       tb_get_cell(x, y, 1, &working_cell);
       tb_set_cell(
           x,
@@ -177,7 +177,7 @@ void DrawDirectoryElementRow(
     case 0b01:  // !selected, match
       elem_fg = theme->match_text;
       lineno_fg = theme->match_background;
-      elem_bg = theme->match_background;
+      elem_bg = theme->accent;
       break;
     default:  // !selected, !match
       elem_fg = theme->text;

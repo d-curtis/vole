@@ -15,19 +15,26 @@
 
 /// Draw a Directory pane; This is a pane displaying a given DirectoryView as a navigable list
 ///
-/// @param points  Bounding rectangle
-/// @param view    The view data to render
-/// @param theme   Colour theme to use
-void WidgetDirectoryPane(struct widget_points* points, DirectoryView* view, Theme* theme);
+/// @param points   Bounding rectangle
+/// @param view     The view data to render
+/// @param focused  Whether this pane has focus
+/// @param theme    Colour theme to use
+void WidgetDirectoryPane(
+    struct widget_points* points,
+    DirectoryView* view,
+    bool focused,
+    Theme* theme
+);
 
 // ------------------------------------------------------------------------------------------------
 
 /// Draw a Reader pane
 ///
-/// @param points  Bounding rectangle
-/// @param view    The view data to render
-/// @param theme   Colour theme to use
-void WidgetReaderPane(struct widget_points* points, TextView* view, Theme* theme);
+/// @param points   Bounding rectangle
+/// @param view     The view data to render
+/// @param focused  Whether this pane has focus
+/// @param theme    Colour theme to use
+void WidgetReaderPane(struct widget_points* points, TextView* view, bool focused, Theme* theme);
 
 // ------------------------------------------------------------------------------------------------
 
